@@ -1,0 +1,52 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="d-flex justify-content-between mb-3">
+    <h1>{{ $title }}</h1>
+</div>
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input name="q" value="{{ request('q') }}" class="form-control" placeholder="Код группы...">
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-secondary">Найти</button>
+    </div>
+</form>
+<table class="table table-striped align-middle">
+    <thead>
+    <tr>
+        <th>#</th>
+        <th>Код</th>
+        <th>Специальность</th>
+        <th>Курс</th>
+        <th>Студентов</th>
+        <th>Год начала</th>
+        <th>Бюджет</th>
+    </tr>
+    </thead>
+    <tbody>
+    @forelse ($groups as $group)
+        <tr>
+            <td>{{ $group->id }}</td>
+            <td>{{ $group->code }}</td>
+            <td>{{ $group->specialty->name }}</td>
+            <td>{{ $group->course }}</td>
+            <td>{{ $group->students_count }}</td>
+            <td>{{ $group->start_year }}</td>
+            <td>
+                @if ($group->is_budget)
+                    <span class="badge bg-success">Бюджет</span>
+                @else
+                    <span class="badge bg-secondary">Платно</span>
+                @endif
+            </td>
+        </tr>
+    @empty
+        <tr>
+            <td colspan="7" class="text-muted">Ничего не найдено.</td>
+        </tr>
+    @endforelse
+    </tbody>
+</table>
+{{ $groups->links() }}
+@endsection
