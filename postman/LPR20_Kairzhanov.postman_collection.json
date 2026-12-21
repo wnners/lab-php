@@ -1,0 +1,630 @@
+{
+  "info": {
+    "_postman_id": "1ab1c6fb-f0fa-411b-b6fa-4a854deca502",
+    "name": "LPR20 Каиржанов",
+    "description": "ЛПР 20. REST API колледжа (вариант 15, N = 15, формат C). Сущность: StudyGroup, родитель: Specialty.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Ping",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Ответ pong, студент kairzhanov\", () => {",
+              "    pm.expect(body.message).to.eql(\"pong\");",
+              "    pm.expect(body.student).to.eql(\"kairzhanov\");",
+              "    pm.expect(body.time).to.be.a(\"string\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/ping",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "ping"
+          ]
+        }
+      }
+    },
+    {
+      "name": "01 Список групп — 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Формат C: code, payload, timestamp, sign\", () => {",
+              "    pm.expect(body.code).to.eql(200);",
+              "    pm.expect(body.payload).to.be.an(\"array\");",
+              "    pm.expect(body.timestamp).to.be.a(\"string\");",
+              "    pm.expect(body.sign).to.eql(\"kairzhanov/\" + pm.environment.get(\"lab_code\"));",
+              "});",
+              "",
+              "pm.test(\"Пагинация: per_page=2\", () => {",
+              "    pm.expect(body.page.number).to.eql(1);",
+              "    pm.expect(body.page.size).to.eql(2);",
+              "    pm.expect(body.page.total_items).to.be.above(2);",
+              "    pm.expect(body.page.total_pages).to.eql(Math.ceil(body.page.total_items / 2));",
+              "});",
+              "",
+              "pm.test(\"Сортировка sort=-code по убыванию\", () => {",
+              "    pm.expect(body.payload.length).to.eql(2);",
+              "    pm.expect(body.payload[0].code >= body.payload[1].code).to.be.true;",
+              "});",
+              "",
+              "pm.test(\"Поля группы и is_budget yes/no\", () => {",
+              "    const group = body.payload[0];",
+              "    [\"id\", \"code\", \"description\", \"course\", \"students_count\", \"start_year\", \"is_budget\", \"specialty\", \"created_at\"].forEach((key) => {",
+              "        pm.expect(group).to.have.property(key);",
+              "    });",
+              "    pm.expect([\"yes\", \"no\"]).to.include(group.is_budget);",
+              "    pm.expect(group.specialty).to.have.all.keys(\"id\", \"code\", \"name\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/groups?per_page=2&sort=-code",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "groups"
+          ],
+          "query": [
+            {
+              "key": "per_page",
+              "value": "2"
+            },
+            {
+              "key": "sort",
+              "value": "-code"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "02 Создать группу — 201",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код 201\", () => pm.response.to.have.status(201));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Ответ в формате C с полями группы\", () => {",
+              "    pm.expect(body.code).to.eql(201);",
+              "    pm.expect(body.payload.id).to.be.a(\"number\");",
+              "    pm.expect(body.payload.code).to.eql(\"П-24-69Я\");",
+              "    pm.expect(body.payload.course).to.eql(3);",
+              "    pm.expect(body.payload.students_count).to.eql(12);",
+              "    pm.expect(body.payload.start_year).to.eql(2024);",
+              "    pm.expect(body.payload.is_budget).to.eql(\"yes\");",
+              "    pm.expect(body.payload.specialty.name).to.eql(\"Разработчик программного обеспечения\");",
+              "    pm.expect(body.sign).to.eql(\"kairzhanov/\" + pm.environment.get(\"lab_code\"));",
+              "});",
+              "",
+              "pm.test(\"Есть заголовок Location с адресом новой группы\", () => {",
+              "    const location = pm.response.headers.get(\"Location\");",
+              "    pm.expect(location).to.include(\"/api/groups/\" + body.payload.id);",
+              "});",
+              "",
+              "pm.environment.set(\"item_id\", body.payload.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/groups",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "groups"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"specialty_id\": 1,\n  \"code\": \"П-24-69Я\",\n  \"description\": \"Тестовая группа для Postman\",\n  \"course\": 3,\n  \"students_count\": 12,\n  \"start_year\": 2024,\n  \"is_budget\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "03 Создать группу — пустое тело — 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код 422\", () => pm.response.to.have.status(422));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Ошибки валидации в формате C\", () => {",
+              "    pm.expect(body.code).to.eql(422);",
+              "    pm.expect(body.payload).to.eql(null);",
+              "    pm.expect(body.error).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(body.invalid).to.have.property(\"specialty_id\");",
+              "    pm.expect(body.invalid).to.have.property(\"code\");",
+              "    pm.expect(body.invalid).to.have.property(\"course\");",
+              "    pm.expect(body.invalid).to.have.property(\"students_count\");",
+              "    pm.expect(body.invalid).to.have.property(\"start_year\");",
+              "    pm.expect(body.timestamp).to.be.a(\"string\");",
+              "    pm.expect(body.sign).to.eql(\"kairzhanov/\" + pm.environment.get(\"lab_code\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/groups",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "groups"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "04 Получить группу — 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Та же группа, что создана в запросе 02\", () => {",
+              "    pm.expect(body.code).to.eql(200);",
+              "    pm.expect(body.payload.id).to.eql(Number(pm.environment.get(\"item_id\")));",
+              "    pm.expect(body.payload.code).to.eql(\"П-24-69Я\");",
+              "    pm.expect(body.payload.is_budget).to.eql(\"yes\");",
+              "    pm.expect(body.payload.specialty.id).to.eql(1);",
+              "    pm.expect(body.payload.specialty.name).to.eql(\"Разработчик программного обеспечения\");",
+              "    pm.expect(body.sign).to.eql(\"kairzhanov/\" + pm.environment.get(\"lab_code\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/groups/{{item_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "groups",
+            "{{item_id}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "05 PATCH — одно поле — 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код 200\", () => pm.response.to.have.status(200));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"PATCH изменил только переданное поле\", () => {",
+              "    pm.expect(body.code).to.eql(200);",
+              "    pm.expect(body.payload.students_count).to.eql(10);",
+              "    pm.expect(body.payload.code).to.eql(\"П-24-69Я\");",
+              "    pm.expect(body.payload.course).to.eql(3);",
+              "    pm.expect(body.payload.start_year).to.eql(2024);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/groups/{{item_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "groups",
+            "{{item_id}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"students_count\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "06 PUT — одно поле — 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код 422\", () => pm.response.to.have.status(422));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"PUT требует все обязательные поля\", () => {",
+              "    pm.expect(body.code).to.eql(422);",
+              "    pm.expect(body.payload).to.eql(null);",
+              "    pm.expect(body.invalid).to.have.property(\"specialty_id\");",
+              "    pm.expect(body.invalid).to.have.property(\"code\");",
+              "    pm.expect(body.invalid).to.have.property(\"course\");",
+              "    pm.expect(body.invalid).to.have.property(\"start_year\");",
+              "    pm.expect(body.invalid).to.not.have.property(\"students_count\");",
+              "    pm.expect(body.sign).to.eql(\"kairzhanov/\" + pm.environment.get(\"lab_code\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/groups/{{item_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "groups",
+            "{{item_id}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"students_count\": 11\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "07 DELETE — удалить группу — 204",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код 204\", () => pm.response.to.have.status(204));",
+              "",
+              "pm.test(\"Тело ответа пустое\", () => {",
+              "    pm.expect(pm.response.text()).to.eql(\"\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/groups/{{item_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "groups",
+            "{{item_id}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "08 GET удалённой группы — 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код 404\", () => pm.response.to.have.status(404));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Ошибка 404 в формате C\", () => {",
+              "    pm.expect(body.code).to.eql(404);",
+              "    pm.expect(body.payload).to.eql(null);",
+              "    pm.expect(body.error).to.eql(\"Ресурс не найден\");",
+              "    pm.expect(body).to.not.have.property(\"invalid\");",
+              "    pm.expect(body.timestamp).to.be.a(\"string\");",
+              "    pm.expect(body.sign).to.eql(\"kairzhanov/\" + pm.environment.get(\"lab_code\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/groups/{{item_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "groups",
+            "{{item_id}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "09 PATCH без id — 405",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код 405\", () => pm.response.to.have.status(405));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Ошибка 405 в формате C\", () => {",
+              "    pm.expect(body.code).to.eql(405);",
+              "    pm.expect(body.payload).to.eql(null);",
+              "    pm.expect(body.error).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(body).to.not.have.property(\"invalid\");",
+              "    pm.expect(body.sign).to.eql(\"kairzhanov/\" + pm.environment.get(\"lab_code\"));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/groups",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "groups"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"students_count\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "10 Битый JSON — 422",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Код 422, а не 400\", () => pm.response.to.have.status(422));",
+              "",
+              "const body = pm.response.json();",
+              "",
+              "pm.test(\"Сработала валидация обязательных полей\", () => {",
+              "    pm.expect(body.code).to.eql(422);",
+              "    pm.expect(body.payload).to.eql(null);",
+              "    pm.expect(body.invalid).to.have.property(\"code\");",
+              "    pm.expect(body.invalid).to.have.property(\"specialty_id\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/groups",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "groups"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": ",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"
+        ]
+      }
+    }
+  ],
+  "variable": []
+}
