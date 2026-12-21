@@ -1,0 +1,39 @@
+info:
+  name: "05 PATCH — одно поле — 200"
+  type: http
+  seq: 6
+
+http:
+  method: PATCH
+  url: "{{base_url}}/groups/{{item_id}}"
+  body:
+    type: json
+    data: |-
+        {
+          "students_count": 10
+        }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+          test("Код 200", function () {
+            expect(res.getStatus()).to.equal(200);
+          });
+
+          const body = res.getBody();
+
+          test("PATCH изменил только переданное поле", function () {
+            expect(body.code).to.equal(200);
+            expect(body.payload.students_count).to.equal(10);
+            expect(body.payload.code).to.equal("П-24-69Я");
+            expect(body.payload.course).to.equal(3);
+            expect(body.payload.start_year).to.equal(2024);
+          });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

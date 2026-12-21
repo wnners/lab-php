@@ -1,0 +1,43 @@
+info:
+  name: "03 Создать группу — пустое тело — 422"
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{base_url}}/groups"
+  body:
+    type: json
+    data: |-
+        {}
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+          test("Код 422", function () {
+            expect(res.getStatus()).to.equal(422);
+          });
+
+          const body = res.getBody();
+
+          test("Ошибки валидации в формате C", function () {
+            expect(body.code).to.equal(422);
+            expect(body.payload).to.equal(null);
+            expect(body.error).to.be.a("string");
+            expect(body.error.length).to.be.above(0);
+            expect(body.invalid).to.have.property("specialty_id");
+            expect(body.invalid).to.have.property("code");
+            expect(body.invalid).to.have.property("course");
+            expect(body.invalid).to.have.property("students_count");
+            expect(body.invalid).to.have.property("start_year");
+            expect(body.timestamp).to.be.a("string");
+            expect(body.sign).to.equal("kairzhanov/" + bru.getEnvVar("lab_code"));
+          });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

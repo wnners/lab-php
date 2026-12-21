@@ -1,0 +1,36 @@
+info:
+  name: "10 Битый JSON — 422, а не 400"
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{base_url}}/groups"
+  body:
+    type: text
+    data: |-
+        {"code":
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+          test("Код 422, а не 400", function () {
+            expect(res.getStatus()).to.equal(422);
+          });
+
+          const body = res.getBody();
+
+          test("Сработала валидация обязательных полей", function () {
+            expect(body.code).to.equal(422);
+            expect(body.payload).to.equal(null);
+            expect(body.invalid).to.have.property("code");
+            expect(body.invalid).to.have.property("specialty_id");
+          });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

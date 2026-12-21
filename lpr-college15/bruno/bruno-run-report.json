@@ -1,0 +1,878 @@
+[
+  {
+    "iterationIndex": 0,
+    "results": [
+      {
+        "test": {
+          "filename": "00 ping.yml"
+        },
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:8115/api/ping",
+          "headers": {
+            "Accept": "application/json, text/plain, */*",
+            "User-Agent": "bruno-runtime/4.4.0",
+            "Accept-Encoding": "gzip, compress, deflate, br",
+            "Host": "127.0.0.1:8115",
+            "Connection": "keep-alive",
+            "content-type": null
+          }
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "headers": {
+            "host": "127.0.0.1:8115",
+            "connection": "close",
+            "x-powered-by": "PHP/8.4.19",
+            "cache-control": "no-cache, private",
+            "date": "Mon, 21 Dec 2026 08:02:05 GMT",
+            "content-type": "application/json",
+            "access-control-allow-origin": "*"
+          },
+          "data": {
+            "message": "pong",
+            "time": "2026-12-21T08:02:05+00:00",
+            "student": "kairzhanov"
+          },
+          "url": "http://127.0.0.1/api/ping",
+          "responseTime": 31,
+          "duration": 31,
+          "size": 76
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [
+          {
+            "description": "Код 200",
+            "status": "pass",
+            "uid": "QIS87n27cfQ_nFkfKbpkX"
+          },
+          {
+            "description": "Ответ pong, студент kairzhanov",
+            "status": "pass",
+            "uid": "OGAaF9HCUdv20I6S9zmnU"
+          }
+        ],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.2129514,
+        "name": "00 Ping",
+        "suitename": "C:\\Users\\каиржанова\\Desktop\\lpr-college15\\bruno\\LPR20 kairzhanov\\00 ping",
+        "path": "00 ping.yml",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "01 groups list 200.yml"
+        },
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:8115/api/groups?per_page=2&sort=-code",
+          "headers": {
+            "Accept": "application/json, text/plain, */*",
+            "User-Agent": "bruno-runtime/4.4.0",
+            "Accept-Encoding": "gzip, compress, deflate, br",
+            "Host": "127.0.0.1:8115",
+            "Connection": "keep-alive",
+            "content-type": null
+          }
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "headers": {
+            "host": "127.0.0.1:8115",
+            "connection": "close",
+            "x-powered-by": "PHP/8.4.19",
+            "cache-control": "no-cache, private",
+            "date": "Mon, 21 Dec 2026 08:02:06 GMT",
+            "content-type": "application/json",
+            "access-control-allow-origin": "*"
+          },
+          "data": {
+            "code": 200,
+            "payload": [
+              {
+                "id": 20,
+                "code": "П-26-57В",
+                "description": "Ex ab dicta minus.",
+                "course": 1,
+                "students_count": 19,
+                "start_year": 2026,
+                "is_budget": "no",
+                "specialty": {
+                  "id": 2,
+                  "code": "06135338",
+                  "name": "Вычислительная техника и информационные сети"
+                },
+                "created_at": "2026-12-21T07:10:07+00:00"
+              },
+              {
+                "id": 9,
+                "code": "П-26-37Б",
+                "description": null,
+                "course": 1,
+                "students_count": 19,
+                "start_year": 2026,
+                "is_budget": "yes",
+                "specialty": {
+                  "id": 1,
+                  "code": "06130100",
+                  "name": "Разработчик программного обеспечения"
+                },
+                "created_at": "2026-12-21T07:10:07+00:00"
+              }
+            ],
+            "timestamp": "2026-12-21T08:02:06+00:00",
+            "sign": "kairzhanov/K7-ROSA",
+            "page": {
+              "number": 1,
+              "size": 2,
+              "total_items": 27,
+              "total_pages": 14
+            }
+          },
+          "url": "http://127.0.0.1/api/groups?per_page=2&sort=-code",
+          "responseTime": 39,
+          "duration": 39,
+          "size": 735
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [
+          {
+            "description": "Код 200",
+            "status": "pass",
+            "uid": "GpeBJOwBvxpVW5nNaG-QG"
+          },
+          {
+            "description": "Формат C: code, payload, timestamp, sign",
+            "status": "pass",
+            "uid": "IuCrg1CqVPa47_IsAKt6K"
+          },
+          {
+            "description": "Пагинация: per_page=2",
+            "status": "pass",
+            "uid": "eU9BRy6zPbRXLclM5yAA6"
+          },
+          {
+            "description": "Сортировка sort=-code по убыванию",
+            "status": "pass",
+            "uid": "6kq78a1tFFCH5pKMZ26py"
+          },
+          {
+            "description": "Поля группы и is_budget yes/no",
+            "status": "pass",
+            "uid": "wCEY96VYayx_niGiDLKZ6"
+          }
+        ],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.1064029,
+        "name": "01 Список групп — 200",
+        "suitename": "C:\\Users\\каиржанова\\Desktop\\lpr-college15\\bruno\\LPR20 kairzhanov\\01 groups list 200",
+        "path": "01 groups list 200.yml",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "02 groups create 201.yml"
+        },
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8115/api/groups",
+          "headers": {
+            "Accept": "application/json, text/plain, */*",
+            "User-Agent": "bruno-runtime/4.4.0",
+            "Content-Length": "190",
+            "Accept-Encoding": "gzip, compress, deflate, br",
+            "Host": "127.0.0.1:8115",
+            "Connection": "keep-alive",
+            "content-type": "application/json"
+          },
+          "data": "{\n  \"specialty_id\": 1,\n  \"code\": \"П-24-69Я\",\n  \"description\": \"Тестовая группа из Bruno\",\n  \"course\": 3,\n  \"students_count\": 12,\n  \"start_year\": 2024,\n  \"is_budget\": true\n}"
+        },
+        "response": {
+          "status": 201,
+          "statusText": "Created",
+          "headers": {
+            "host": "127.0.0.1:8115",
+            "connection": "close",
+            "x-powered-by": "PHP/8.4.19",
+            "cache-control": "no-cache, private",
+            "date": "Mon, 21 Dec 2026 08:02:06 GMT",
+            "content-type": "application/json",
+            "location": "http://127.0.0.1:8115/api/groups/38",
+            "access-control-allow-origin": "*"
+          },
+          "data": {
+            "code": 201,
+            "payload": {
+              "id": 38,
+              "code": "П-24-69Я",
+              "description": "Тестовая группа из Bruno",
+              "course": 3,
+              "students_count": 12,
+              "start_year": 2024,
+              "is_budget": "yes",
+              "specialty": {
+                "id": 1,
+                "code": "06130100",
+                "name": "Разработчик программного обеспечения"
+              },
+              "created_at": "2026-12-21T08:02:06+00:00"
+            },
+            "timestamp": "2026-12-21T08:02:06+00:00",
+            "sign": "kairzhanov/K7-ROSA"
+          },
+          "url": "http://127.0.0.1/api/groups",
+          "responseTime": 37,
+          "duration": 37,
+          "size": 404
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [
+          {
+            "description": "Код 201",
+            "status": "pass",
+            "uid": "xF-S17xFf9YCuXFPBVd3G"
+          },
+          {
+            "description": "Ответ в формате C с полями группы",
+            "status": "pass",
+            "uid": "TqDY-D87SiT4Y8A2U_lv7"
+          },
+          {
+            "description": "Есть заголовок Location с адресом новой группы",
+            "status": "pass",
+            "uid": "-NqYPNQ9lz00x8ufUX9E5"
+          }
+        ],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.1080103,
+        "name": "02 Создать группу — 201",
+        "suitename": "C:\\Users\\каиржанова\\Desktop\\lpr-college15\\bruno\\LPR20 kairzhanov\\02 groups create 201",
+        "path": "02 groups create 201.yml",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "03 groups create empty 422.yml"
+        },
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8115/api/groups",
+          "headers": {
+            "Accept": "application/json, text/plain, */*",
+            "User-Agent": "bruno-runtime/4.4.0",
+            "Content-Length": "2",
+            "Accept-Encoding": "gzip, compress, deflate, br",
+            "Host": "127.0.0.1:8115",
+            "Connection": "keep-alive",
+            "content-type": "application/json"
+          },
+          "data": "{}"
+        },
+        "response": {
+          "status": 422,
+          "statusText": "Unprocessable Content",
+          "headers": {
+            "host": "127.0.0.1:8115",
+            "connection": "close",
+            "x-powered-by": "PHP/8.4.19",
+            "cache-control": "no-cache, private",
+            "date": "Mon, 21 Dec 2026 08:02:06 GMT",
+            "content-type": "application/json",
+            "access-control-allow-origin": "*"
+          },
+          "data": {
+            "code": 422,
+            "payload": null,
+            "error": "Ошибка валидации данных",
+            "invalid": {
+              "specialty_id": [
+                "Поле «Специальность» обязательно."
+              ],
+              "code": [
+                "Поле «Код группы» обязательно."
+              ],
+              "course": [
+                "Поле «Курс» обязательно."
+              ],
+              "students_count": [
+                "Поле «Количество студентов» обязательно."
+              ],
+              "start_year": [
+                "Поле «Год начала обучения» обязательно."
+              ]
+            },
+            "timestamp": "2026-12-21T08:02:06+00:00",
+            "sign": "kairzhanov/K7-ROSA"
+          },
+          "url": "http://127.0.0.1/api/groups",
+          "responseTime": 22,
+          "duration": 22,
+          "size": 561
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [
+          {
+            "description": "Код 422",
+            "status": "pass",
+            "uid": "sCcUv_rz5_mv3KsH8EdxD"
+          },
+          {
+            "description": "Ошибки валидации в формате C",
+            "status": "pass",
+            "uid": "-2ia1i1R8JRmhfpk1Q8do"
+          }
+        ],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.0869205,
+        "name": "03 Создать группу — пустое тело — 422",
+        "suitename": "C:\\Users\\каиржанова\\Desktop\\lpr-college15\\bruno\\LPR20 kairzhanov\\03 groups create empty 422",
+        "path": "03 groups create empty 422.yml",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "04 groups show 200.yml"
+        },
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:8115/api/groups/38",
+          "headers": {
+            "Accept": "application/json, text/plain, */*",
+            "User-Agent": "bruno-runtime/4.4.0",
+            "Accept-Encoding": "gzip, compress, deflate, br",
+            "Host": "127.0.0.1:8115",
+            "Connection": "keep-alive",
+            "content-type": null
+          }
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "headers": {
+            "host": "127.0.0.1:8115",
+            "connection": "close",
+            "x-powered-by": "PHP/8.4.19",
+            "cache-control": "no-cache, private",
+            "date": "Mon, 21 Dec 2026 08:02:06 GMT",
+            "content-type": "application/json",
+            "access-control-allow-origin": "*"
+          },
+          "data": {
+            "code": 200,
+            "payload": {
+              "id": 38,
+              "code": "П-24-69Я",
+              "description": "Тестовая группа из Bruno",
+              "course": 3,
+              "students_count": 12,
+              "start_year": 2024,
+              "is_budget": "yes",
+              "specialty": {
+                "id": 1,
+                "code": "06130100",
+                "name": "Разработчик программного обеспечения"
+              },
+              "created_at": "2026-12-21T08:02:06+00:00"
+            },
+            "timestamp": "2026-12-21T08:02:06+00:00",
+            "sign": "kairzhanov/K7-ROSA"
+          },
+          "url": "http://127.0.0.1/api/groups/38",
+          "responseTime": 39,
+          "duration": 39,
+          "size": 404
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [
+          {
+            "description": "Код 200",
+            "status": "pass",
+            "uid": "tBB9JLHX4g76gSIYtaEaF"
+          },
+          {
+            "description": "Та же группа, что создана в запросе 02",
+            "status": "pass",
+            "uid": "v-8427lhPEG3kNfhfesye"
+          }
+        ],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.1093974,
+        "name": "04 Получить группу — 200",
+        "suitename": "C:\\Users\\каиржанова\\Desktop\\lpr-college15\\bruno\\LPR20 kairzhanov\\04 groups show 200",
+        "path": "04 groups show 200.yml",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "05 groups patch 200.yml"
+        },
+        "request": {
+          "method": "PATCH",
+          "url": "http://127.0.0.1:8115/api/groups/38",
+          "headers": {
+            "Accept": "application/json, text/plain, */*",
+            "User-Agent": "bruno-runtime/4.4.0",
+            "Content-Length": "26",
+            "Accept-Encoding": "gzip, compress, deflate, br",
+            "Host": "127.0.0.1:8115",
+            "Connection": "keep-alive",
+            "content-type": "application/json"
+          },
+          "data": "{\n  \"students_count\": 10\n}"
+        },
+        "response": {
+          "status": 200,
+          "statusText": "OK",
+          "headers": {
+            "host": "127.0.0.1:8115",
+            "connection": "close",
+            "x-powered-by": "PHP/8.4.19",
+            "cache-control": "no-cache, private",
+            "date": "Mon, 21 Dec 2026 08:02:06 GMT",
+            "content-type": "application/json",
+            "access-control-allow-origin": "*"
+          },
+          "data": {
+            "code": 200,
+            "payload": {
+              "id": 38,
+              "code": "П-24-69Я",
+              "description": "Тестовая группа из Bruno",
+              "course": 3,
+              "students_count": 10,
+              "start_year": 2024,
+              "is_budget": "yes",
+              "specialty": {
+                "id": 1,
+                "code": "06130100",
+                "name": "Разработчик программного обеспечения"
+              },
+              "created_at": "2026-12-21T08:02:06+00:00"
+            },
+            "timestamp": "2026-12-21T08:02:06+00:00",
+            "sign": "kairzhanov/K7-ROSA"
+          },
+          "url": "http://127.0.0.1/api/groups/38",
+          "responseTime": 39,
+          "duration": 39,
+          "size": 404
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [
+          {
+            "description": "Код 200",
+            "status": "pass",
+            "uid": "wElNMDZblse5WJ_9iXhll"
+          },
+          {
+            "description": "PATCH изменил только переданное поле",
+            "status": "pass",
+            "uid": "haU4pz08fHN9SlM2WX80_"
+          }
+        ],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.1126878,
+        "name": "05 PATCH — одно поле — 200",
+        "suitename": "C:\\Users\\каиржанова\\Desktop\\lpr-college15\\bruno\\LPR20 kairzhanov\\05 groups patch 200",
+        "path": "05 groups patch 200.yml",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "06 groups put 422.yml"
+        },
+        "request": {
+          "method": "PUT",
+          "url": "http://127.0.0.1:8115/api/groups/38",
+          "headers": {
+            "Accept": "application/json, text/plain, */*",
+            "User-Agent": "bruno-runtime/4.4.0",
+            "Content-Length": "26",
+            "Accept-Encoding": "gzip, compress, deflate, br",
+            "Host": "127.0.0.1:8115",
+            "Connection": "keep-alive",
+            "content-type": "application/json"
+          },
+          "data": "{\n  \"students_count\": 11\n}"
+        },
+        "response": {
+          "status": 422,
+          "statusText": "Unprocessable Content",
+          "headers": {
+            "host": "127.0.0.1:8115",
+            "connection": "close",
+            "x-powered-by": "PHP/8.4.19",
+            "cache-control": "no-cache, private",
+            "date": "Mon, 21 Dec 2026 08:02:06 GMT",
+            "content-type": "application/json",
+            "access-control-allow-origin": "*"
+          },
+          "data": {
+            "code": 422,
+            "payload": null,
+            "error": "Ошибка валидации данных",
+            "invalid": {
+              "specialty_id": [
+                "Поле «Специальность» обязательно."
+              ],
+              "code": [
+                "Поле «Код группы» обязательно."
+              ],
+              "course": [
+                "Поле «Курс» обязательно."
+              ],
+              "start_year": [
+                "Поле «Год начала обучения» обязательно."
+              ]
+            },
+            "timestamp": "2026-12-21T08:02:06+00:00",
+            "sign": "kairzhanov/K7-ROSA"
+          },
+          "url": "http://127.0.0.1/api/groups/38",
+          "responseTime": 40,
+          "duration": 40,
+          "size": 463
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [
+          {
+            "description": "Код 422",
+            "status": "pass",
+            "uid": "CIJmfG2ORIgRiKkepKRqv"
+          },
+          {
+            "description": "PUT требует все обязательные поля",
+            "status": "pass",
+            "uid": "SvBHXegSLfWqRCwnRubxi"
+          }
+        ],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.0995199,
+        "name": "06 PUT — одно поле — 422",
+        "suitename": "C:\\Users\\каиржанова\\Desktop\\lpr-college15\\bruno\\LPR20 kairzhanov\\06 groups put 422",
+        "path": "06 groups put 422.yml",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "07 groups delete 204.yml"
+        },
+        "request": {
+          "method": "DELETE",
+          "url": "http://127.0.0.1:8115/api/groups/38",
+          "headers": {
+            "Accept": "application/json, text/plain, */*",
+            "User-Agent": "bruno-runtime/4.4.0",
+            "Accept-Encoding": "gzip, compress, deflate, br",
+            "Host": "127.0.0.1:8115",
+            "Connection": "keep-alive",
+            "content-type": null
+          }
+        },
+        "response": {
+          "status": 204,
+          "statusText": "No Content",
+          "headers": {
+            "host": "127.0.0.1:8115",
+            "connection": "close",
+            "x-powered-by": "PHP/8.4.19",
+            "cache-control": "no-cache, private",
+            "date": "Mon, 21 Dec 2026 08:02:06 GMT",
+            "access-control-allow-origin": "*"
+          },
+          "data": "",
+          "url": "http://127.0.0.1/api/groups/38",
+          "responseTime": 24,
+          "duration": 24,
+          "size": 0
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [
+          {
+            "description": "Код 204",
+            "status": "pass",
+            "uid": "RJUpLw7JaNqNGkNGLYIlW"
+          },
+          {
+            "description": "Тело ответа пустое",
+            "status": "pass",
+            "uid": "NaCq9RJLrCqijuDq61nSb"
+          }
+        ],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.084397,
+        "name": "07 DELETE — удалить группу — 204",
+        "suitename": "C:\\Users\\каиржанова\\Desktop\\lpr-college15\\bruno\\LPR20 kairzhanov\\07 groups delete 204",
+        "path": "07 groups delete 204.yml",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "08 groups show deleted 404.yml"
+        },
+        "request": {
+          "method": "GET",
+          "url": "http://127.0.0.1:8115/api/groups/38",
+          "headers": {
+            "Accept": "application/json, text/plain, */*",
+            "User-Agent": "bruno-runtime/4.4.0",
+            "Accept-Encoding": "gzip, compress, deflate, br",
+            "Host": "127.0.0.1:8115",
+            "Connection": "keep-alive",
+            "content-type": null
+          }
+        },
+        "response": {
+          "status": 404,
+          "statusText": "Not Found",
+          "headers": {
+            "host": "127.0.0.1:8115",
+            "connection": "close",
+            "x-powered-by": "PHP/8.4.19",
+            "cache-control": "no-cache, private",
+            "date": "Mon, 21 Dec 2026 08:02:06 GMT",
+            "content-type": "application/json",
+            "access-control-allow-origin": "*"
+          },
+          "data": {
+            "code": 404,
+            "payload": null,
+            "error": "Ресурс не найден",
+            "timestamp": "2026-12-21T08:02:06+00:00",
+            "sign": "kairzhanov/K7-ROSA"
+          },
+          "url": "http://127.0.0.1/api/groups/38",
+          "responseTime": 35,
+          "duration": 35,
+          "size": 136
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [
+          {
+            "description": "Код 404",
+            "status": "pass",
+            "uid": "5SDJZ18oGM6dFCS8x13d6"
+          },
+          {
+            "description": "Ошибка 404 в формате C",
+            "status": "pass",
+            "uid": "E6ysT8PsmmcR_GZhDi-GJ"
+          }
+        ],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.0943438,
+        "name": "08 GET удалённой группы — 404",
+        "suitename": "C:\\Users\\каиржанова\\Desktop\\lpr-college15\\bruno\\LPR20 kairzhanov\\08 groups show deleted 404",
+        "path": "08 groups show deleted 404.yml",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "09 groups patch no id 405.yml"
+        },
+        "request": {
+          "method": "PATCH",
+          "url": "http://127.0.0.1:8115/api/groups",
+          "headers": {
+            "Accept": "application/json, text/plain, */*",
+            "User-Agent": "bruno-runtime/4.4.0",
+            "Content-Length": "26",
+            "Accept-Encoding": "gzip, compress, deflate, br",
+            "Host": "127.0.0.1:8115",
+            "Connection": "keep-alive",
+            "content-type": "application/json"
+          },
+          "data": "{\n  \"students_count\": 10\n}"
+        },
+        "response": {
+          "status": 405,
+          "statusText": "Method Not Allowed",
+          "headers": {
+            "host": "127.0.0.1:8115",
+            "connection": "close",
+            "x-powered-by": "PHP/8.4.19",
+            "cache-control": "no-cache, private",
+            "date": "Mon, 21 Dec 2026 08:02:06 GMT",
+            "content-type": "application/json",
+            "access-control-allow-origin": "*"
+          },
+          "data": {
+            "code": 405,
+            "payload": null,
+            "error": "Метод не поддерживается для этого адреса",
+            "timestamp": "2026-12-21T08:02:06+00:00",
+            "sign": "kairzhanov/K7-ROSA"
+          },
+          "url": "http://127.0.0.1/api/groups",
+          "responseTime": 18,
+          "duration": 18,
+          "size": 181
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [
+          {
+            "description": "Код 405",
+            "status": "pass",
+            "uid": "7U_5X2Hy8uuJYqJWv2hVO"
+          },
+          {
+            "description": "Ошибка 405 в формате C",
+            "status": "pass",
+            "uid": "Qm8-czSfOKvNq0G5qyR-Y"
+          }
+        ],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.0804197,
+        "name": "09 PATCH без id — 405",
+        "suitename": "C:\\Users\\каиржанова\\Desktop\\lpr-college15\\bruno\\LPR20 kairzhanov\\09 groups patch no id 405",
+        "path": "09 groups patch no id 405.yml",
+        "iterationIndex": 0
+      },
+      {
+        "test": {
+          "filename": "10 groups broken json 422.yml"
+        },
+        "request": {
+          "method": "POST",
+          "url": "http://127.0.0.1:8115/api/groups",
+          "headers": {
+            "Accept": "application/json, text/plain, */*",
+            "User-Agent": "bruno-runtime/4.4.0",
+            "Content-Length": "8",
+            "Accept-Encoding": "gzip, compress, deflate, br",
+            "Host": "127.0.0.1:8115",
+            "Connection": "keep-alive",
+            "content-type": "text/plain"
+          },
+          "data": "{\"code\":"
+        },
+        "response": {
+          "status": 422,
+          "statusText": "Unprocessable Content",
+          "headers": {
+            "host": "127.0.0.1:8115",
+            "connection": "close",
+            "x-powered-by": "PHP/8.4.19",
+            "cache-control": "no-cache, private",
+            "date": "Mon, 21 Dec 2026 08:02:06 GMT",
+            "content-type": "application/json",
+            "access-control-allow-origin": "*"
+          },
+          "data": {
+            "code": 422,
+            "payload": null,
+            "error": "Ошибка валидации данных",
+            "invalid": {
+              "specialty_id": [
+                "Поле «Специальность» обязательно."
+              ],
+              "code": [
+                "Поле «Код группы» обязательно."
+              ],
+              "course": [
+                "Поле «Курс» обязательно."
+              ],
+              "students_count": [
+                "Поле «Количество студентов» обязательно."
+              ],
+              "start_year": [
+                "Поле «Год начала обучения» обязательно."
+              ]
+            },
+            "timestamp": "2026-12-21T08:02:06+00:00",
+            "sign": "kairzhanov/K7-ROSA"
+          },
+          "url": "http://127.0.0.1/api/groups",
+          "responseTime": 21,
+          "duration": 21,
+          "size": 561
+        },
+        "error": null,
+        "status": "pass",
+        "assertionResults": [],
+        "testResults": [],
+        "preRequestTestResults": [],
+        "postResponseTestResults": [
+          {
+            "description": "Код 422, а не 400",
+            "status": "pass",
+            "uid": "zwoNDkmL7EHPxJ7oMHMmz"
+          },
+          {
+            "description": "Сработала валидация обязательных полей",
+            "status": "pass",
+            "uid": "zOioZBhnms4LnV9ZB2Bew"
+          }
+        ],
+        "shouldStopRunnerExecution": false,
+        "runDuration": 0.0914168,
+        "name": "10 Битый JSON — 422, а не 400",
+        "suitename": "C:\\Users\\каиржанова\\Desktop\\lpr-college15\\bruno\\LPR20 kairzhanov\\10 groups broken json 422",
+        "path": "10 groups broken json 422.yml",
+        "iterationIndex": 0
+      }
+    ],
+    "summary": {
+      "totalRequests": 11,
+      "passedRequests": 11,
+      "failedRequests": 0,
+      "errorRequests": 0,
+      "skippedRequests": 0,
+      "skippedByBail": 0,
+      "totalAssertions": 0,
+      "passedAssertions": 0,
+      "failedAssertions": 0,
+      "totalTests": 0,
+      "passedTests": 0,
+      "failedTests": 0,
+      "totalPreRequestTests": 0,
+      "passedPreRequestTests": 0,
+      "failedPreRequestTests": 0,
+      "totalPostResponseTests": 26,
+      "passedPostResponseTests": 26,
+      "failedPostResponseTests": 0
+    }
+  }
+]

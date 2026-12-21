@@ -1,0 +1,35 @@
+info:
+  name: "04 Получить группу — 200"
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{base_url}}/groups/{{item_id}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+          test("Код 200", function () {
+            expect(res.getStatus()).to.equal(200);
+          });
+
+          const body = res.getBody();
+
+          test("Та же группа, что создана в запросе 02", function () {
+            expect(body.code).to.equal(200);
+            expect(body.payload.id).to.equal(Number(bru.getEnvVar("item_id")));
+            expect(body.payload.code).to.equal("П-24-69Я");
+            expect(body.payload.is_budget).to.equal("yes");
+            expect(body.payload.specialty.id).to.equal(1);
+            expect(body.payload.specialty.name).to.equal("Разработчик программного обеспечения");
+            expect(body.sign).to.equal("kairzhanov/" + bru.getEnvVar("lab_code"));
+          });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

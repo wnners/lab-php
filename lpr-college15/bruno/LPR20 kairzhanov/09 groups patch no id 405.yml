@@ -1,0 +1,39 @@
+info:
+  name: "09 PATCH без id — 405"
+  type: http
+  seq: 10
+
+http:
+  method: PATCH
+  url: "{{base_url}}/groups"
+  body:
+    type: json
+    data: |-
+        {
+          "students_count": 10
+        }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+          test("Код 405", function () {
+            expect(res.getStatus()).to.equal(405);
+          });
+
+          const body = res.getBody();
+
+          test("Ошибка 405 в формате C", function () {
+            expect(body.code).to.equal(405);
+            expect(body.payload).to.equal(null);
+            expect(body.error).to.equal("Метод не поддерживается для этого адреса");
+            expect(body).to.not.have.property("invalid");
+            expect(body.sign).to.equal("kairzhanov/" + bru.getEnvVar("lab_code"));
+          });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

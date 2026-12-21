@@ -1,0 +1,10 @@
+name: LPR20 kairzhanov
+variables:
+  - name: base_url
+    value: http://127.0.0.1:8115/api
+  - name: item_id
+    value:
+      type: number
+      data: "39"
+  - name: lab_code
+    value: K7-ROSA
