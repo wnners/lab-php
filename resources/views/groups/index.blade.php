@@ -3,6 +3,7 @@
 @section('content')
 <div class="d-flex justify-content-between mb-3">
     <h1>{{ $title }}</h1>
+    <a href="{{ route('groups.create') }}" class="btn btn-success align-self-center">+ Добавить</a>
 </div>
 <form method="GET" class="row g-2 mb-3">
     <div class="col-auto">
@@ -22,6 +23,7 @@
         <th>Студентов</th>
         <th>Год начала</th>
         <th>Бюджет</th>
+        <th></th>
     </tr>
     </thead>
     <tbody>
@@ -40,10 +42,13 @@
                     <span class="badge bg-secondary">Платно</span>
                 @endif
             </td>
+            <td class="text-end">
+                <a href="{{ route('groups.edit', $group) }}" class="btn btn-sm btn-outline-primary">Изменить</a>
+            </td>
         </tr>
     @empty
         <tr>
-            <td colspan="7" class="text-muted">Ничего не найдено.</td>
+            <td colspan="8" class="text-muted">Ничего не найдено.</td>
         </tr>
     @endforelse
     </tbody>
