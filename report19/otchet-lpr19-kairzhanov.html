@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЛПР № 19 — Отчёт · Каиржанов Адиль</title>
+<style>
+@page{size:A4; margin:16mm 14mm 15mm 14mm}
+*{box-sizing:border-box}
+body{font-family:"Times New Roman",Georgia,serif; font-size:12.5pt; line-height:1.45; color:#16181d; max-width:900px; margin:28px auto; padding:0 22px; background:#fff}
+h1,h2,h3{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; line-height:1.22; color:#0b1b3a}
+h1{font-size:23pt; margin:0 0 8px; letter-spacing:-.02em; border-bottom:3px solid #0a84ff; padding-bottom:10px}
+h2{font-size:15.5pt; margin:26px 0 8px; padding-bottom:5px; border-bottom:1px solid #d5dbe6; color:#0a3d91}
+h3{font-size:12.5pt; margin:18px 0 6px; color:#12275a}
+p{margin:8px 0}
+table{border-collapse:collapse; width:100%; margin:12px 0; font-size:11pt; page-break-inside:avoid}
+th,td{border:1px solid #c3cad6; padding:6px 9px; vertical-align:top; text-align:left}
+th{background:#eef3fb; font-family:"Segoe UI",Arial,sans-serif; font-size:10pt; letter-spacing:.02em}
+tbody tr:nth-child(even) td{background:#fafbfd}
+code{font-family:Consolas,"SF Mono","Courier New",monospace; font-size:9.8pt; background:#eef1f6; padding:1px 5px; border-radius:4px; color:#0b2a5a}
+pre{background:#f6f8fb; border:1px solid #d7dde8; border-radius:8px; padding:11px 14px; overflow-x:auto; font-size:9pt; line-height:1.4; page-break-inside:avoid; margin:10px 0}
+pre code{background:none; padding:0; font-size:inherit; color:#1b2333; border-radius:0}
+img{max-width:100%; height:auto; display:block; border:1px solid #d0d7e2; border-radius:8px; margin:8px auto 4px; box-shadow:0 4px 14px rgba(15,35,80,.08)}
+figure{margin:14px 0; text-align:center; page-break-inside:avoid}
+figure img{margin-left:auto; margin-right:auto}
+figcaption{font-family:"Segoe UI",Arial,sans-serif; font-size:9.5pt; color:#647084; margin-top:5px}
+hr{border:0; border-top:1px solid #d5dbe6; margin:22px 0}
+strong{color:#0b1530}
+a{color:#0a60d0}
+ul,ol{margin:8px 0 8px 22px}
+li{margin:4px 0}
+@media print{body{max-width:none; margin:0; padding:0} h1,h2,h3{page-break-after:avoid} pre,table,figure,img{page-break-inside:avoid} a{color:inherit; text-decoration:none}}
+</style>
+</head>
+<body>
+<h1>Лабораторно-практическая работа № 19</h1>
+<h2>Работа с базой данных и Eloquent ORM</h2>
+<p><strong>Выполнил:</strong> Каиржанов Адиль<br><strong>Группа:</strong> П-24-67Б<br><strong>Дисциплина:</strong> Web-программирование<br><strong>Вариант V = 15:</strong> Колледж (Specialty — специальность, StudyGroup — группа, Discipline — дисциплина)</p>
+<hr>
+
+<h2>1. Карточка персональных параметров</h2>
+<table><thead><tr><th>Параметр</th><th>Формула / назначение</th><th>Значение</th></tr></thead><tbody><tr><td>ФИО</td><td>—</td><td>Каиржанов Адиль</td></tr><tr><td>Группа</td><td>—</td><td>П-24-67Б</td></tr><tr><td>N</td><td>—</td><td>15</td></tr><tr><td>V</td><td>((N − 1) mod 30) + 1</td><td>15 — Колледж</td></tr><tr><td>SLUG</td><td>фамилия латиницей</td><td>kairzhanov</td></tr><tr><td>PORT</td><td>8100 + N</td><td>8115</td></tr><tr><td>ITEMS</td><td>5 + (N mod 3)</td><td>5 + 0 = 5</td></tr><tr><td>CODE_L</td><td>2 + (N mod 2)</td><td>2 + 1 = 3</td></tr><tr><td>CODE_D</td><td>2 + (N mod 4)</td><td>2 + 3 = 5</td></tr><tr><td>DB</td><td>lpr_ + SLUG</td><td>lpr_kairzhanov</td></tr><tr><td>PER_PAGE</td><td>3 + (N mod 4)</td><td>3 + 3 = 6</td></tr><tr><td>MIN_LEN</td><td>2 + (N mod 3)</td><td>2 + 0 = 2</td></tr><tr><td>STR_LEN</td><td>100 + 3·N</td><td>100 + 45 = 145</td></tr><tr><td>SEED</td><td>12 + N</td><td>27</td></tr><tr><td>PARENTS</td><td>3 + (N mod 3)</td><td>3</td></tr><tr><td>ON_DELETE</td><td>N нечётный → cascade</td><td>cascade</td></tr><tr><td>SORT</td><td>N нечётный → по основному строковому полю А→Я</td><td>code по возрастанию</td></tr><tr><td>FORMAT</td><td>N mod 3</td><td>0 → C</td></tr><tr><td>STAT</td><td>N mod 4</td><td>3 → sum</td></tr><tr><td>LAB_STUDENT</td><td>—</td><td>Каиржанов Адиль</td></tr><tr><td>LAB_SLUG</td><td>—</td><td>kairzhanov</td></tr><tr><td>LAB_GROUP</td><td>—</td><td>П-24-67Б</td></tr><tr><td>LAB_N</td><td>—</td><td>15</td></tr><tr><td>LAB_CODE</td><td>код занятия с доски</td><td>K7-ROSA (заменить на актуальный код занятия)</td></tr><tr><td>APP_NAME</td><td>—</td><td>LPR kairzhanov</td></tr><tr><td>URL запуска</td><td>—</td><td>http://127.0.0.1:8115</td></tr><tr><td>Laravel / PHP</td><td>—</td><td>13.48.0 / 8.4.19</td></tr><tr><td>СУБД</td><td>—</td><td>MySQL 8.4.8 (хост mysql-8.4, порт 3306)</td></tr></tbody></table>
+<p><strong>Предметная область:</strong> колледж. Родительская сущность — <code>Specialty</code> (специальность: <code>code</code> str(20), <code>name</code> str(150)), основная сущность — <code>StudyGroup</code> (группа: <code>specialty_id</code> — внешний ключ, <code>code</code> str(20) → str(145), <code>description</code> text nullable, <code>course</code> int, <code>students_count</code> int, <code>start_year</code> int, <code>is_budget</code> bool). Сущность <code>Discipline</code> (<code>name</code> str(120)) связана с группами отношением «многие-ко-многим» через промежуточную таблицу <code>discipline_study_group</code>.</p>
+<p>Специальность — <strong>«Разработчик программного обеспечения»</strong> (код 06130100). Сидер создаёт ровно <code>PARENTS = 3</code> специальности и <code>SEED = 27</code> групп. Среди них фиксированные группы <code>П-24-67Б</code> (студенты: Адиль, Влад, Ильяр, Батыр, Жандос, Жан, Милана, Кирилл — 8 человек), <code>П-24-68Б</code>, <code>П-24-66Б</code>, <code>П-25-65Б</code>, <code>П-23-69Б</code>. Дополнительно создаются 12 дисциплин и связи групп с дисциплинами.</p>
+<p><strong>Отметки КТ:</strong></p>
+<ul><li>КТ 19.1 — список с пагинацией и поиском, результат Наблюдения 4: скриншоты 01–04.</li><li>КТ 19.2 — полный цикл CRUD и вывод ошибок валидации: скриншоты 05–10.</li></ul>
+<hr>
+
+<h2>2. Наблюдение 1. Подключение MySQL и <code>db:show</code></h2>
+<p>Окружение: Laravel <strong>13.48.0</strong>, PHP <strong>8.4.19</strong>, Composer <strong>2.9.5</strong>, MySQL <strong>8.4.8</strong>.</p>
+<pre><code class="language-text">MySQL .. 8.4.8
+Connection .. mysql
+Database .. lpr_kairzhanov
+Host .. mysql-8.4
+Port .. 3306
+Username .. root</code></pre>
+<p>Команда <code>php artisan db:show</code> под пользователем <code>root</code> в Laravel 13 показывает таблицы всех доступных баз сервера (в момент выполнения — 131 таблица по всем схемам). В самой базе <code>lpr_kairzhanov</code> до моих миграций было <strong>9 таблиц</strong>: <code>users</code>, <code>password_reset_tokens</code>, <code>sessions</code>, <code>cache</code>, <code>cache_locks</code>, <code>jobs</code>, <code>job_batches</code>, <code>failed_jobs</code>, <code>migrations</code>. Они созданы стандартными миграциями Laravel <code>0001_01_01_000000_create_users_table</code>, <code>0001_01_01_000001_create_cache_table</code>, <code>0001_01_01_000002_create_jobs_table</code> — я их не писал.</p>
+<p>После миграций ЛПР19 в базе <strong>13 таблиц</strong>: 9 стандартных + <code>specialties</code>, <code>study_groups</code>, <code>disciplines</code>, <code>discipline_study_group</code>. Версия сервера БД — <strong>MySQL 8.4.8</strong>. В проекте уже есть следующий этап ЛПР20 (Sanctum), поэтому в базе дополнительно появилась таблица <code>personal_access_tokens</code> — итого на момент сдачи 14 таблиц.</p>
+<hr>
+
+<h2>3. Наблюдение 2. Внешний ключ</h2>
+<pre><code class="language-sql">CONSTRAINT `study_groups_specialty_id_foreign`
+FOREIGN KEY (`specialty_id`) REFERENCES `specialties` (`id`)
+ON DELETE CASCADE</code></pre>
+<p>Полное имя ограничения: <strong><code>study_groups_specialty_id_foreign</code></strong>, действие: <strong><code>ON DELETE CASCADE</code></strong>. Для промежуточной таблицы Laravel создал ограничения <code>discipline_study_group_discipline_id_foreign</code> и <code>discipline_study_group_study_group_id_foreign</code>, оба также с <code>ON DELETE CASCADE</code>. После изменения таблицы длина поля <code>code</code> стала <code>varchar(145)</code>.</p>
+<hr>
+
+<h2>4. Наблюдение 3. Сидер и каскадное удаление</h2>
+<p>Вывод в Tinker (удаление выполнялось в транзакции с последующим откатом, чтобы не разрушить тестовые данные):</p>
+<pre><code class="language-text">StudyGroup::count() = 27
+Specialty::withCount(&#039;studyGroups&#039;):
+  Разработчик программного обеспечения (06130100): 15
+  Вычислительная техника и информационные сети (06135338): 9
+  Кибербезопасность (06134388): 3
+DELETE Разработчик программного обеспечения (id 1, групп 15):
+  группы 27 -&gt; 12, связи 89 -&gt; 34, после rollback группы 27</code></pre>
+<p>Количества совпадают с параметрами: <code>SEED = 27</code>, <code>PARENTS = 3</code> (15 + 9 + 3 = 27). При удалении родителя с 15 группами все 15 дочерних групп удалились автоматически, поэтому <code>StudyGroup::count()</code> стало 27 − 15 = 12. Связи этих групп с дисциплинами также удалились каскадно: количество строк в <code>discipline_study_group</code> уменьшилось с 89 до 34. После отката транзакции база снова содержит 27 групп.</p>
+<hr>
+
+<h2>5. Наблюдение 4. Проблема N+1</h2>
+<pre><code class="language-text">Без with(): 8 запросов
+С with(&#039;specialty&#039;): 3 запроса</code></pre>
+<p>Формула без <code>with()</code>: <strong>2 + PER_PAGE = 2 + 6 = 8</strong> (1 запрос <code>COUNT(*)</code> для пагинации, 1 запрос выборки 6 групп и 6 отдельных запросов специальности для каждой строки). С <code>with('specialty')</code> Laravel выполняет 3 запроса: <code>COUNT(*)</code>, выборку 6 групп и один запрос всех специальностей с <code>WHERE id IN (...)</code>. В контроллере используется жадная загрузка <code>with(['specialty', 'disciplines'])</code>, поэтому список не создаёт N+1.</p>
+<hr>
+
+<h2>6. Наблюдение 5. Ошибки валидации</h2>
+<table><thead><tr><th>Поле</th><th>Введённое значение</th><th>Сообщение</th><th>Правило</th></tr></thead><tbody><tr><td><code>code</code></td><td>П (длина MIN_LEN − 1 = 1)</td><td>Код группы — не менее 2 символов.</td><td><code>min:2</code></td></tr><tr><td><code>code</code></td><td>П</td><td>Код группы должен быть в формате П-24-67Б.</td><td><code>regex</code></td></tr><tr><td><code>specialty_id</code></td><td>999999 (подмена через DevTools)</td><td>Выбранное значение поля «Специальность» не найдено.</td><td><code>exists:specialties,id</code></td></tr><tr><td><code>code</code></td><td>П-24-67Б (уже есть)</td><td>Группа с таким кодом уже существует.</td><td><code>unique + ignore</code></td></tr><tr><td><code>course</code></td><td>5</td><td>Поле «Курс» — от 1 до 4.</td><td><code>between:1,4</code></td></tr><tr><td><code>students_count</code></td><td>2</td><td>Поле «Количество студентов» — от 5 до 40.</td><td><code>between:5,40</code></td></tr><tr><td><code>start_year</code></td><td>1999</td><td>Поле «Год начала обучения» — от 2000 до 2026.</td><td><code>between:2000,date(&#039;Y&#039;)</code></td></tr><tr><td><code>description</code></td><td>2001 символ</td><td>Описание — не более 2000 символов.</td><td><code>max:2000</code></td></tr><tr><td><code>disciplines[]</code></td><td>999999</td><td>Выбрана несуществующая дисциплина.</td><td><code>exists:disciplines,id</code></td></tr><tr><td><code>пустая форма</code></td><td>все поля пустые</td><td>Поле «Код группы» обязательно. и т. д.</td><td><code>required</code></td></tr></tbody></table>
+<p>Для значения <code>П</code> одновременно срабатывают <code>min:2</code> и <code>regex</code>; в форме выводится первое сообщение поля, остальные доступны в списке ошибок. На скриншоте показана отправка формы с кодом <code>П</code>, курсом <code>5</code>, количеством студентов <code>2</code> и годом начала <code>1999</code>.</p>
+<figure><img src="screens/06-validation-errors.png" alt="Форма добавления группы с ошибками валидации"><figcaption>Форма добавления группы с ошибками валидации</figcaption></figure>
+<p><strong>Зачем серверная проверка <code>exists</code>, если родитель выбирается из списка?</strong> Список в браузере можно изменить через DevTools или отправить POST-запрос в обход формы с произвольным <code>specialty_id</code>. Без серверной проверки Laravel попытается вставить несуществующий внешний ключ, и MySQL вернёт ошибку целостности (500). Правило <code>exists:specialties,id</code> заранее отклоняет такой запрос и возвращает понятное сообщение пользователю.</p>
+<hr>
+
+<h2>7. Список с пагинацией, поиск и фильтры</h2>
+<p>Маршрут <code>GET /groups</code> выводит список групп с жадной загрузкой специальности и дисциплин. Поиск <code>?q=</code> ищет по коду группы, фильтр <code>?specialty_id=</code> — по специальности, <code>?is_budget=</code> — по форме обучения. Сортировка по параметру <code>SORT</code> (N = 15 нечётное) — по основному строковому полю <code>code</code> А→Я. На странице выводится <code>PER_PAGE = 6</code> записей, ссылки пагинации сохраняют параметры запроса благодаря <code>withQueryString()</code>.</p>
+<figure><img src="screens/01-groups-index.png" alt="Список учебных групп с пагинацией"><figcaption>Список учебных групп: пагинация по 6 записей, поиск и фильтры</figcaption></figure>
+<figure><img src="screens/02-groups-search.png" alt="Поиск группы по коду 67"><figcaption>Поиск по коду: найдена группа П-24-67Б</figcaption></figure>
+<figure><img src="screens/03-groups-filter.png" alt="Фильтр по специальности и бюджету"><figcaption>Фильтр по специальности «Разработчик программного обеспечения» и бюджету</figcaption></figure>
+<figure><img src="screens/04-groups-page2.png" alt="Вторая страница списка групп"><figcaption>Вторая страница пагинации</figcaption></figure>
+<hr>
+
+<h2>8. Формы, валидация, CRUD и связь M:N</h2>
+<p>Форма создания и редактирования одна — <code>resources/views/groups/form.blade.php</code>. Валидация вынесена в <code>StudyGroupRequest</code>: обязательные поля, <code>code</code> длиной от <code>MIN_LEN = 2</code> до <code>STR_LEN = 145</code>, формат <code>П-24-67Б</code>, <code>unique</code> с <code>ignore($groupId)</code>, <code>exists</code> для специальности и дисциплин, числовые границы, логическое поле <code>is_budget</code> и русские сообщения. Дисциплины выбираются чекбоксами и сохраняются через <code>sync()</code>; при редактировании <code>sync()</code> заменяет набор связей.</p>
+<figure><img src="screens/05-group-create.png" alt="Форма добавления новой группы"><figcaption>Форма добавления группы: поля заполнены, выбраны дисциплины «Базы данных» и «Веб-программирование»</figcaption></figure>
+<figure><img src="screens/07-group-created.png" alt="Сообщение после добавления группы"><figcaption>Сообщение после добавления: «Добавлено: П-24-60Б (id 30)»</figcaption></figure>
+<figure><img src="screens/08-group-edit.png" alt="Форма редактирования группы"><figcaption>Форма редактирования: изменены описание, количество студентов и набор дисциплин</figcaption></figure>
+<figure><img src="screens/09-group-updated.png" alt="Сообщение после редактирования группы"><figcaption>Сообщение после редактирования: «Изменения сохранены.»</figcaption></figure>
+<figure><img src="screens/10-group-deleted.png" alt="Сообщение после удаления группы"><figcaption>Сообщение после удаления: «Удалено: П-24-60Б»</figcaption></figure>
+<p>Удаление в списке отправляет <code>POST</code> с <code>@csrf</code> и <code>@method('DELETE')</code>, подтверждение запрашивается через <code>confirm()</code>. После проверки CRUD временная группа <code>П-24-60Б</code> удалена, база возвращена к 27 тестовым группам.</p>
+<hr>
+
+<h2>9. Задания повышенного уровня</h2>
+<p>Выполнены все три задания повышенного уровня:</p>
+<ol><li><strong>Фильтры списка:</strong> выпадающий список специальностей (<code>?specialty_id=</code>) и фильтр по логическому полю <code>is_budget</code> (<code>?is_budget=1</code> / <code>0</code>); параметры сохраняются в ссылках пагинации.</li><li><strong>Страница специальностей:</strong> <code>SpecialtyController@index</code> использует <code>withCount('studyGroups')</code> и выводит количество групп; удаление специальности работает по <code>ON DELETE CASCADE</code> и предупреждает, сколько групп будет удалено.</li><li><strong>Связь многие-ко-многим:</strong> модель <code>Discipline</code>, промежуточная таблица <code>discipline_study_group</code>, методы <code>belongsToMany</code> в обеих моделях, чекбоксы <code>disciplines[]</code> в форме и <code>sync()</code> в контроллере.</li></ol>
+<figure><img src="screens/11-specialties.png" alt="Страница специальностей с количеством групп"><figcaption>Страница специальностей: количество групп и удаление с каскадом</figcaption></figure>
+<hr>
+
+<h2>10. Журнал ошибок</h2>
+<h3>Ошибка 1. База данных ещё не создана</h3>
+<p><strong>Вывод терминала:</strong></p>
+<pre><code class="language-text">SQLSTATE[HY000] [1049] Unknown database &#039;lpr_kairzhanov&#039;</code></pre>
+<p><strong>Причина:</strong> первый запуск <code>php artisan migrate</code> выполнялся, когда базы ещё не было; в неинтерактивном терминале подтверждение Laravel «Would you like to create it?» не сработало.</p>
+<p><strong>Решение:</strong> создал базу командой <code>CREATE DATABASE lpr_kairzhanov CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;</code> и повторил <code>php artisan migrate</code>.</p>
+
+<h3>Ошибка 2. Порт 8115 занят старым проектом ЛПР18</h3>
+<p><strong>Симптом:</strong> <code>php artisan serve --port=8115</code> написал, что сервер запущен, но <code>GET /groups</code> вернул <strong>404</strong> (страница Not Found другого приложения).</p>
+<p><strong>Причина:</strong> на <code>127.0.0.1:8115</code> уже слушал старый PHP-сервер проекта <code>C:\OSPanel\home\my-app</code> (ЛПР18).</p>
+<p><strong>Решение:</strong> завершил старые процессы PHP, слушавшие порт 8115, и заново запустил сервер из папки <code>lpr-college15</code>. После этого <code>/groups</code> вернул 200 и заголовок «Учебные группы — LPR kairzhanov».</p>
+
+<h3>Ошибка 3. Ложное падение теста из-за подвала</h3>
+<p><strong>Вывод PHPUnit:</strong></p>
+<pre><code class="language-text">Failed asserting that &#039;...&#039; does not contain &quot;П-24-67Б&quot;</code></pre>
+<p><strong>Причина:</strong> тест фильтра <code>?is_budget=0</code> проверял <code>assertDontSee('П-24-67Б')</code> по всему HTML, а строка <code>П-24-67Б</code> есть в подвале сайта: <code>Каиржанов Адиль (П-24-67Б, N = 15)</code>. В таблице при этом была только группа <code>П-24-68Б</code>.</p>
+<p><strong>Решение:</strong> проверять конкретную ячейку таблицы: <code>assertDontSee('&lt;td&gt;П-24-67Б&lt;/td&gt;', false)</code>. Все 9 тестов прошли.</p>
+
+<h3>Ошибка 4. Дубликат кода группы при заполнении сидера</h3>
+<p><strong>Симптом:</strong> <code>migrate:fresh --seed</code> падал на вставке группы с <code>SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry</code>, в базе оставалось 26 групп вместо 27.</p>
+<p><strong>Причина:</strong> фабрика генерировала коды в диапазоне <code>П-24-10..99</code>, и случайный код совпал с фиксированной группой <code>П-24-67Б</code> / <code>П-24-68Б</code> / <code>П-24-66Б</code> / <code>П-25-65Б</code> / <code>П-23-69Б</code>.</p>
+<p><strong>Решение:</strong> фиксированные группы сохранены, а генератор фабрики ограничен номерами <code>10–59</code>, которые не пересекаются с <code>65–69</code>. Сидер снова создаёт ровно 27 групп.</p>
+<hr>
+
+<h2>11. Ответы на контрольные вопросы</h2>
+<p><strong>1. Что хранится в таблице <code>migrations</code>? Что такое <code>batch</code> и что делает <code>php artisan migrate:rollback</code>?</strong></p>
+<p>В <code>migrations</code> хранятся имена выполненных миграций и номер <code>batch</code> — группы миграций, применённой за один запуск <code>migrate</code>. <code>php artisan migrate:rollback</code> откатывает миграции последнего batch: для каждой вызывается метод <code>down()</code>, после чего записи удаляются из <code>migrations</code>.</p>
+<p><strong>2. Почему нельзя изменять уже выполненную миграцию?</strong></p>
+<p>Laravel считает её выполненной и не запустит повторно, поэтому схема БД разойдётся с кодом. Изменения оформляют новой миграцией; старую можно откатить и переписать только до сдачи или на учебной БД.</p>
+<p><strong>3. От чего защищает <code>$fillable</code>? Приведите пример для вашей модели.</strong></p>
+<p><code>$fillable</code> — белый список полей для массового заполнения (<code>create()</code>, <code>update()</code>), защищающий от подмены лишних полей (например, <code>id</code> или чужих атрибутов). У <code>StudyGroup</code>: <code>protected $fillable = ['specialty_id', 'code', 'description', 'course', 'students_count', 'start_year', 'is_budget'];</code>.</p>
+<p><strong>4. Как Laravel по маршруту <code>/groups/{studyGroup}/edit</code> находит запись? Что будет, если записи нет?</strong></p>
+<p>Работает неявная привязка модели (implicit route model binding): параметр <code>{studyGroup}</code> сопоставляется с типом <code>StudyGroup $studyGroup</code> в методе контроллера, Eloquent ищет запись по <code>id</code>. Если записи нет, выбрасывается <code>ModelNotFoundException</code> и возвращается 404.</p>
+<p><strong>5. Чем <code>$request-&gt;all()</code> отличается от <code>$request-&gt;validated()</code>?</strong></p>
+<p><code>all()</code> возвращает все входные данные запроса, включая непроверенные и лишние. <code>validated()</code> возвращает только поля, прошедшие правила <code>StudyGroupRequest</code>; именно его безопасно передавать в <code>create()</code>/<code>update()</code>.</p>
+<p><strong>6. Что делает <code>Rule::unique(...)-&gt;ignore($id)</code> и что будет при редактировании без <code>ignore</code>?</strong></p>
+<p>Правило проверяет уникальность, но исключает из проверки запись с указанным <code>id</code> (текущую редактируемую группу). Без <code>ignore</code> при сохранении неизменённого кода Laravel найдёт эту же запись и вернёт ошибку «уже существует».</p>
+<p><strong>7. Чем <code>restrictOnDelete()</code> отличается от <code>cascadeOnDelete()</code>? Какой вариант подходит для вашей предметной области?</strong></p>
+<p><code>restrict</code> запрещает удалять родителя, пока у него есть дочерние записи (ошибка внешнего ключа). <code>cascade</code> удаляет дочерние записи вместе с родителем. Для колледжа выбран <code>cascade</code> (N = 15 нечётное): при удалении специальности логично удалять её учебные группы; перед удалением интерфейс предупреждает, сколько групп будет удалено. Если исторические данные групп нужно сохранять, лучше подошёл бы <code>restrict</code>.</p>
+<hr>
+
+<h2>12. Листинги файлов</h2>
+<p>Фрагмент <code>.env</code>:</p>
+<pre><code class="language-env">APP_NAME=&quot;LPR kairzhanov&quot;
+APP_URL=http://127.0.0.1:8115
+APP_LOCALE=ru
+APP_FAKER_LOCALE=ru_RU
+
+DB_CONNECTION=mysql
+DB_HOST=mysql-8.4
+DB_PORT=3306
+DB_DATABASE=lpr_kairzhanov
+DB_USERNAME=root
+DB_PASSWORD=
+
+LAB_STUDENT=&quot;Каиржанов Адиль&quot;
+LAB_SLUG=kairzhanov
+LAB_GROUP=&quot;П-24-67Б&quot;
+LAB_N=15
+LAB_CODE=K7-ROSA</code></pre>
+<h3><code>config/lab.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+return [
+    &#039;student&#039; =&gt; env(&#039;LAB_STUDENT&#039;, &#039;Не указан&#039;),
+    &#039;slug&#039; =&gt; env(&#039;LAB_SLUG&#039;, &#039;unknown&#039;),
+    &#039;group&#039; =&gt; env(&#039;LAB_GROUP&#039;, &#039;&#039;),
+    &#039;number&#039; =&gt; (int) env(&#039;LAB_N&#039;, 0),
+    &#039;code&#039; =&gt; env(&#039;LAB_CODE&#039;, &#039;—&#039;),
+];</code></pre>
+<h3><code>routes/web.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+use App\Http\Controllers\SpecialtyController;
+use App\Http\Controllers\StudyGroupController;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect(&#039;/&#039;, &#039;/groups&#039;);
+Route::resource(&#039;groups&#039;, StudyGroupController::class)
+    -&gt;except([&#039;show&#039;])
+    -&gt;parameters([&#039;groups&#039; =&gt; &#039;studyGroup&#039;]);
+Route::resource(&#039;specialties&#039;, SpecialtyController::class)-&gt;only([&#039;index&#039;, &#039;destroy&#039;]);</code></pre>
+<h3><code>database/migrations/2026_12_21_065726_create_specialties_table.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create(&#039;specialties&#039;, function (Blueprint $table) {
+            $table-&gt;id();
+            $table-&gt;string(&#039;code&#039;, 20)-&gt;unique();
+            $table-&gt;string(&#039;name&#039;, 150);
+            $table-&gt;timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists(&#039;specialties&#039;);
+    }
+};</code></pre>
+<h3><code>database/migrations/2026_12_21_065727_create_study_groups_table.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create(&#039;study_groups&#039;, function (Blueprint $table) {
+            $table-&gt;id();
+            $table-&gt;foreignId(&#039;specialty_id&#039;)-&gt;constrained()-&gt;cascadeOnDelete();
+            $table-&gt;string(&#039;code&#039;, 20)-&gt;unique();
+            $table-&gt;integer(&#039;course&#039;);
+            $table-&gt;integer(&#039;students_count&#039;);
+            $table-&gt;integer(&#039;start_year&#039;);
+            $table-&gt;boolean(&#039;is_budget&#039;)-&gt;default(false);
+            $table-&gt;timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists(&#039;study_groups&#039;);
+    }
+};</code></pre>
+<h3><code>database/migrations/2026_12_21_065728_create_disciplines_table.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create(&#039;disciplines&#039;, function (Blueprint $table) {
+            $table-&gt;id();
+            $table-&gt;string(&#039;name&#039;, 120)-&gt;unique();
+            $table-&gt;timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists(&#039;disciplines&#039;);
+    }
+};</code></pre>
+<h3><code>database/migrations/2026_12_21_065729_create_discipline_study_group_table.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create(&#039;discipline_study_group&#039;, function (Blueprint $table) {
+            $table-&gt;foreignId(&#039;discipline_id&#039;)-&gt;constrained()-&gt;cascadeOnDelete();
+            $table-&gt;foreignId(&#039;study_group_id&#039;)-&gt;constrained()-&gt;cascadeOnDelete();
+            $table-&gt;primary([&#039;discipline_id&#039;, &#039;study_group_id&#039;]);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists(&#039;discipline_study_group&#039;);
+    }
+};</code></pre>
+<h3><code>database/migrations/2026_12_21_065748_add_description_to_study_groups_table.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table(&#039;study_groups&#039;, function (Blueprint $table) {
+            $table-&gt;text(&#039;description&#039;)-&gt;nullable()-&gt;after(&#039;code&#039;);
+            $table-&gt;string(&#039;code&#039;, 145)-&gt;change();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table(&#039;study_groups&#039;, function (Blueprint $table) {
+            $table-&gt;dropColumn(&#039;description&#039;);
+            $table-&gt;string(&#039;code&#039;, 20)-&gt;change();
+        });
+    }
+};</code></pre>
+<h3><code>app/Models/Specialty.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Specialty extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [&#039;code&#039;, &#039;name&#039;];
+
+    public function studyGroups(): HasMany
+    {
+        return $this-&gt;hasMany(StudyGroup::class);
+    }
+}</code></pre>
+<h3><code>app/Models/StudyGroup.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class StudyGroup extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        &#039;specialty_id&#039;,
+        &#039;code&#039;,
+        &#039;description&#039;,
+        &#039;course&#039;,
+        &#039;students_count&#039;,
+        &#039;start_year&#039;,
+        &#039;is_budget&#039;,
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            &#039;is_budget&#039; =&gt; &#039;boolean&#039;,
+        ];
+    }
+
+    public function specialty(): BelongsTo
+    {
+        return $this-&gt;belongsTo(Specialty::class);
+    }
+
+    public function disciplines(): BelongsToMany
+    {
+        return $this-&gt;belongsToMany(Discipline::class);
+    }
+}</code></pre>
+<h3><code>app/Models/Discipline.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class Discipline extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [&#039;name&#039;];
+
+    public function studyGroups(): BelongsToMany
+    {
+        return $this-&gt;belongsToMany(StudyGroup::class);
+    }
+}</code></pre>
+<h3><code>database/factories/SpecialtyFactory.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace Database\Factories;
+
+use App\Models\Specialty;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+class SpecialtyFactory extends Factory
+{
+    protected $model = Specialty::class;
+
+    public function definition(): array
+    {
+        return [
+            &#039;code&#039; =&gt; fake()-&gt;unique()-&gt;numerify(&#039;0613####&#039;),
+            &#039;name&#039; =&gt; fake()-&gt;unique()-&gt;randomElement([
+                &#039;Информационные системы&#039;,
+                &#039;Вычислительная техника и информационные сети&#039;,
+                &#039;Инженерия искусственного интеллекта&#039;,
+                &#039;Кибербезопасность&#039;,
+                &#039;Сетевое и системное администрирование&#039;,
+                &#039;Аналитика данных&#039;,
+                &#039;Робототехника и мехатроника&#039;,
+                &#039;Информационная безопасность&#039;,
+            ]),
+        ];
+    }
+}</code></pre>
+<h3><code>database/factories/StudyGroupFactory.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace Database\Factories;
+
+use App\Models\Specialty;
+use App\Models\StudyGroup;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+class StudyGroupFactory extends Factory
+{
+    protected $model = StudyGroup::class;
+
+    public function definition(): array
+    {
+        $course = fake()-&gt;numberBetween(1, 4);
+        $startYear = 2026 - $course + 1;
+
+        return [
+            &#039;specialty_id&#039; =&gt; Specialty::factory(),
+            &#039;code&#039; =&gt; sprintf(
+                &#039;П-%02d-%02d%s&#039;,
+                $startYear % 100,
+                fake()-&gt;unique()-&gt;numberBetween(10, 59),
+                fake()-&gt;randomElement([&#039;А&#039;, &#039;Б&#039;, &#039;В&#039;])
+            ),
+            &#039;description&#039; =&gt; fake()-&gt;optional()-&gt;sentence(6),
+            &#039;course&#039; =&gt; $course,
+            &#039;students_count&#039; =&gt; fake()-&gt;numberBetween(15, 30),
+            &#039;start_year&#039; =&gt; $startYear,
+            &#039;is_budget&#039; =&gt; fake()-&gt;boolean(70),
+        ];
+    }
+}</code></pre>
+<h3><code>database/factories/DisciplineFactory.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace Database\Factories;
+
+use App\Models\Discipline;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+class DisciplineFactory extends Factory
+{
+    protected $model = Discipline::class;
+
+    public function definition(): array
+    {
+        return [
+            &#039;name&#039; =&gt; fake()-&gt;unique()-&gt;randomElement([
+                &#039;Математика&#039;,
+                &#039;Русский язык и литература&#039;,
+                &#039;Казахский язык и литература&#039;,
+                &#039;История Казахстана&#039;,
+                &#039;Иностранный язык&#039;,
+                &#039;Физическая культура&#039;,
+                &#039;Информатика&#039;,
+                &#039;Основы программирования&#039;,
+                &#039;Веб-программирование&#039;,
+                &#039;Базы данных&#039;,
+                &#039;Алгоритмы и структуры данных&#039;,
+                &#039;Компьютерные сети&#039;,
+            ]),
+        ];
+    }
+}</code></pre>
+<h3><code>database/seeders/DatabaseSeeder.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace Database\Seeders;
+
+use App\Models\Discipline;
+use App\Models\Specialty;
+use App\Models\StudyGroup;
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $developer = Specialty::factory()-&gt;create([
+            &#039;code&#039; =&gt; &#039;06130100&#039;,
+            &#039;name&#039; =&gt; &#039;Разработчик программного обеспечения&#039;,
+        ]);
+        $specialties = Specialty::factory()-&gt;count(2)-&gt;create()-&gt;prepend($developer);
+
+        $fixed = [
+            [
+                &#039;code&#039; =&gt; &#039;П-24-67Б&#039;,
+                &#039;description&#039; =&gt; &#039;Студенты: Адиль, Влад, Ильяр, Батыр, Жандос, Жан, Милана, Кирилл.&#039;,
+                &#039;course&#039; =&gt; 3,
+                &#039;students_count&#039; =&gt; 8,
+                &#039;start_year&#039; =&gt; 2024,
+                &#039;is_budget&#039; =&gt; true,
+            ],
+            [
+                &#039;code&#039; =&gt; &#039;П-24-68Б&#039;,
+                &#039;description&#039; =&gt; &#039;Группа разработчиков программного обеспечения.&#039;,
+                &#039;course&#039; =&gt; 3,
+                &#039;students_count&#039; =&gt; 11,
+                &#039;start_year&#039; =&gt; 2024,
+                &#039;is_budget&#039; =&gt; true,
+            ],
+            [
+                &#039;code&#039; =&gt; &#039;П-24-66Б&#039;,
+                &#039;description&#039; =&gt; &#039;Группа разработчиков программного обеспечения.&#039;,
+                &#039;course&#039; =&gt; 3,
+                &#039;students_count&#039; =&gt; 10,
+                &#039;start_year&#039; =&gt; 2024,
+                &#039;is_budget&#039; =&gt; false,
+            ],
+            [
+                &#039;code&#039; =&gt; &#039;П-25-65Б&#039;,
+                &#039;description&#039; =&gt; &#039;Группа разработчиков программного обеспечения.&#039;,
+                &#039;course&#039; =&gt; 2,
+                &#039;students_count&#039; =&gt; 12,
+                &#039;start_year&#039; =&gt; 2025,
+                &#039;is_budget&#039; =&gt; true,
+            ],
+            [
+                &#039;code&#039; =&gt; &#039;П-23-69Б&#039;,
+                &#039;description&#039; =&gt; &#039;Группа разработчиков программного обеспечения.&#039;,
+                &#039;course&#039; =&gt; 4,
+                &#039;students_count&#039; =&gt; 9,
+                &#039;start_year&#039; =&gt; 2023,
+                &#039;is_budget&#039; =&gt; false,
+            ],
+        ];
+
+        $fixedGroups = collect();
+
+        foreach ($fixed as $group) {
+            $fixedGroups-&gt;push(StudyGroup::factory()-&gt;create([...$group, &#039;specialty_id&#039; =&gt; $developer-&gt;id]));
+        }
+
+        $groups = StudyGroup::factory()-&gt;count(22)-&gt;recycle($specialties)-&gt;create()-&gt;concat($fixedGroups);
+        $disciplines = Discipline::factory()-&gt;count(12)-&gt;create();
+
+        foreach ($groups as $group) {
+            $group-&gt;disciplines()-&gt;sync($disciplines-&gt;random(rand(2, 5))-&gt;pluck(&#039;id&#039;)-&gt;all());
+        }
+    }
+}</code></pre>
+<h3><code>app/Http/Controllers/StudyGroupController.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StudyGroupRequest;
+use App\Models\Discipline;
+use App\Models\Specialty;
+use App\Models\StudyGroup;
+use Illuminate\Http\Request;
+
+class StudyGroupController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = StudyGroup::with([&#039;specialty&#039;, &#039;disciplines&#039;]);
+
+        if ($search = $request-&gt;query(&#039;q&#039;)) {
+            $query-&gt;where(&#039;code&#039;, &#039;like&#039;, &quot;%{$search}%&quot;);
+        }
+
+        if ($request-&gt;filled(&#039;specialty_id&#039;)) {
+            $query-&gt;where(&#039;specialty_id&#039;, $request-&gt;integer(&#039;specialty_id&#039;));
+        }
+
+        if ($request-&gt;filled(&#039;is_budget&#039;)) {
+            $query-&gt;where(&#039;is_budget&#039;, $request-&gt;boolean(&#039;is_budget&#039;));
+        }
+
+        $query-&gt;orderBy(&#039;code&#039;);
+
+        return view(&#039;groups.index&#039;, [
+            &#039;title&#039; =&gt; &#039;Учебные группы&#039;,
+            &#039;groups&#039; =&gt; $query-&gt;paginate(6)-&gt;withQueryString(),
+            &#039;specialties&#039; =&gt; Specialty::orderBy(&#039;name&#039;)-&gt;get(),
+        ]);
+    }
+
+    public function create()
+    {
+        return view(&#039;groups.form&#039;, [
+            &#039;title&#039; =&gt; &#039;Новая группа&#039;,
+            &#039;group&#039; =&gt; new StudyGroup,
+            &#039;specialties&#039; =&gt; Specialty::orderBy(&#039;name&#039;)-&gt;get(),
+            &#039;disciplines&#039; =&gt; Discipline::orderBy(&#039;name&#039;)-&gt;get(),
+        ]);
+    }
+
+    public function store(StudyGroupRequest $request)
+    {
+        $data = $request-&gt;validated();
+        $group = StudyGroup::create(collect($data)-&gt;except(&#039;disciplines&#039;)-&gt;all());
+        $group-&gt;disciplines()-&gt;sync($data[&#039;disciplines&#039;] ?? []);
+
+        return redirect()-&gt;route(&#039;groups.index&#039;)-&gt;with(&#039;status&#039;, &quot;Добавлено: {$group-&gt;code} (id {$group-&gt;id})&quot;);
+    }
+
+    public function edit(StudyGroup $studyGroup)
+    {
+        return view(&#039;groups.form&#039;, [
+            &#039;title&#039; =&gt; &#039;Редактирование&#039;,
+            &#039;group&#039; =&gt; $studyGroup,
+            &#039;specialties&#039; =&gt; Specialty::orderBy(&#039;name&#039;)-&gt;get(),
+            &#039;disciplines&#039; =&gt; Discipline::orderBy(&#039;name&#039;)-&gt;get(),
+        ]);
+    }
+
+    public function update(StudyGroupRequest $request, StudyGroup $studyGroup)
+    {
+        $data = $request-&gt;validated();
+        $studyGroup-&gt;update(collect($data)-&gt;except(&#039;disciplines&#039;)-&gt;all());
+        $studyGroup-&gt;disciplines()-&gt;sync($data[&#039;disciplines&#039;] ?? []);
+
+        return redirect()-&gt;route(&#039;groups.index&#039;)-&gt;with(&#039;status&#039;, &#039;Изменения сохранены.&#039;);
+    }
+
+    public function destroy(StudyGroup $studyGroup)
+    {
+        $studyGroup-&gt;delete();
+
+        return redirect()-&gt;route(&#039;groups.index&#039;)-&gt;with(&#039;status&#039;, &quot;Удалено: {$studyGroup-&gt;code}&quot;);
+    }
+}</code></pre>
+<h3><code>app/Http/Controllers/SpecialtyController.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Specialty;
+
+class SpecialtyController extends Controller
+{
+    public function index()
+    {
+        return view(&#039;specialties.index&#039;, [
+            &#039;title&#039; =&gt; &#039;Специальности&#039;,
+            &#039;specialties&#039; =&gt; Specialty::withCount(&#039;studyGroups&#039;)-&gt;orderBy(&#039;name&#039;)-&gt;get(),
+        ]);
+    }
+
+    public function destroy(Specialty $specialty)
+    {
+        $count = $specialty-&gt;studyGroups()-&gt;count();
+        $specialty-&gt;delete();
+
+        return redirect()-&gt;route(&#039;specialties.index&#039;)-&gt;with(&#039;status&#039;, &quot;Удалено: {$specialty-&gt;name} (групп: {$count})&quot;);
+    }
+}</code></pre>
+<h3><code>app/Http/Requests/StudyGroupRequest.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StudyGroupRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        $groupId = $this-&gt;route(&#039;studyGroup&#039;)?-&gt;id;
+
+        return [
+            &#039;specialty_id&#039; =&gt; [&#039;required&#039;, &#039;integer&#039;, &#039;exists:specialties,id&#039;],
+            &#039;code&#039; =&gt; [
+                &#039;required&#039;,
+                &#039;string&#039;,
+                &#039;min:2&#039;,
+                &#039;max:145&#039;,
+                &#039;regex:/^[А-ЯЁ]{1,2}-\d{2}-\d{2}[А-ЯЁ]$/u&#039;,
+                Rule::unique(&#039;study_groups&#039;, &#039;code&#039;)-&gt;ignore($groupId),
+            ],
+            &#039;description&#039; =&gt; [&#039;nullable&#039;, &#039;string&#039;, &#039;max:2000&#039;],
+            &#039;course&#039; =&gt; [&#039;required&#039;, &#039;integer&#039;, &#039;between:1,4&#039;],
+            &#039;students_count&#039; =&gt; [&#039;required&#039;, &#039;integer&#039;, &#039;between:5,40&#039;],
+            &#039;start_year&#039; =&gt; [&#039;required&#039;, &#039;integer&#039;, &#039;between:2000,&#039;.date(&#039;Y&#039;)],
+            &#039;is_budget&#039; =&gt; [&#039;boolean&#039;],
+            &#039;disciplines&#039; =&gt; [&#039;nullable&#039;, &#039;array&#039;],
+            &#039;disciplines.*&#039; =&gt; [&#039;integer&#039;, &#039;exists:disciplines,id&#039;],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            &#039;required&#039; =&gt; &#039;Поле «:attribute» обязательно.&#039;,
+            &#039;string&#039; =&gt; &#039;Поле «:attribute» должно быть строкой.&#039;,
+            &#039;integer&#039; =&gt; &#039;Поле «:attribute» должно быть целым числом.&#039;,
+            &#039;boolean&#039; =&gt; &#039;Поле «:attribute» должно быть логическим значением.&#039;,
+            &#039;array&#039; =&gt; &#039;Поле «:attribute» должно быть списком.&#039;,
+            &#039;code.min&#039; =&gt; &#039;Код группы — не менее :min символов.&#039;,
+            &#039;code.max&#039; =&gt; &#039;Код группы — не более :max символов.&#039;,
+            &#039;code.unique&#039; =&gt; &#039;Группа с таким кодом уже существует.&#039;,
+            &#039;code.regex&#039; =&gt; &#039;Код группы должен быть в формате П-24-67Б.&#039;,
+            &#039;description.max&#039; =&gt; &#039;Описание — не более :max символов.&#039;,
+            &#039;between&#039; =&gt; &#039;Поле «:attribute» — от :min до :max.&#039;,
+            &#039;exists&#039; =&gt; &#039;Выбранное значение поля «:attribute» не найдено.&#039;,
+            &#039;disciplines.*.integer&#039; =&gt; &#039;Некорректная дисциплина.&#039;,
+            &#039;disciplines.*.exists&#039; =&gt; &#039;Выбрана несуществующая дисциплина.&#039;,
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            &#039;specialty_id&#039; =&gt; &#039;Специальность&#039;,
+            &#039;code&#039; =&gt; &#039;Код группы&#039;,
+            &#039;description&#039; =&gt; &#039;Описание&#039;,
+            &#039;course&#039; =&gt; &#039;Курс&#039;,
+            &#039;students_count&#039; =&gt; &#039;Количество студентов&#039;,
+            &#039;start_year&#039; =&gt; &#039;Год начала обучения&#039;,
+            &#039;is_budget&#039; =&gt; &#039;Бюджет&#039;,
+            &#039;disciplines&#039; =&gt; &#039;Дисциплины&#039;,
+            &#039;disciplines.*&#039; =&gt; &#039;Дисциплина&#039;,
+        ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this-&gt;merge([&#039;is_budget&#039; =&gt; $this-&gt;boolean(&#039;is_budget&#039;)]);
+    }
+}</code></pre>
+<h3><code>resources/views/layouts/app.blade.php</code></h3>
+<pre><code class="language-blade">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;ru&quot;&gt;
+&lt;head&gt;
+    &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+    &lt;title&gt;{{ $title ?? &#039;Без названия&#039; }} — {{ config(&#039;app.name&#039;) }}&lt;/title&gt;
+    &lt;link href=&quot;https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;/head&gt;
+&lt;body class=&quot;d-flex flex-column min-vh-100&quot;&gt;
+&lt;nav class=&quot;navbar navbar-expand bg-dark navbar-dark mb-4&quot;&gt;
+    &lt;div class=&quot;container&quot;&gt;
+        &lt;a class=&quot;navbar-brand&quot; href=&quot;{{ route(&#039;groups.index&#039;) }}&quot;&gt;{{ config(&#039;app.name&#039;) }}&lt;/a&gt;
+        &lt;div class=&quot;navbar-nav&quot;&gt;
+            &lt;a class=&quot;nav-link {{ request()-&gt;routeIs(&#039;groups.*&#039;) ? &#039;active&#039; : &#039;&#039; }}&quot; href=&quot;{{ route(&#039;groups.index&#039;) }}&quot;&gt;Учебные группы&lt;/a&gt;
+            &lt;a class=&quot;nav-link {{ request()-&gt;routeIs(&#039;specialties.*&#039;) ? &#039;active&#039; : &#039;&#039; }}&quot; href=&quot;{{ route(&#039;specialties.index&#039;) }}&quot;&gt;Специальности&lt;/a&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+&lt;/nav&gt;
+&lt;main class=&quot;container flex-grow-1&quot;&gt;
+    @if (session(&#039;status&#039;))
+        &lt;div class=&quot;alert alert-success&quot;&gt;{{ session(&#039;status&#039;) }}&lt;/div&gt;
+    @endif
+    @yield(&#039;content&#039;)
+&lt;/main&gt;
+&lt;footer class=&quot;bg-light border-top py-3 mt-4&quot;&gt;
+    &lt;div class=&quot;container small text-muted&quot;&gt;
+        {{ config(&#039;lab.student&#039;) }} ({{ config(&#039;lab.group&#039;) }}, N = {{ config(&#039;lab.number&#039;) }})
+        · код занятия: &lt;strong&gt;{{ config(&#039;lab.code&#039;) }}&lt;/strong&gt;
+        · {{ now()-&gt;format(&#039;d.m.Y H:i:s&#039;) }}
+    &lt;/div&gt;
+&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<h3><code>resources/views/groups/index.blade.php</code></h3>
+<pre><code class="language-blade">@extends(&#039;layouts.app&#039;)
+
+@section(&#039;content&#039;)
+&lt;div class=&quot;d-flex justify-content-between mb-3&quot;&gt;
+    &lt;h1&gt;{{ $title }}&lt;/h1&gt;
+    &lt;a href=&quot;{{ route(&#039;groups.create&#039;) }}&quot; class=&quot;btn btn-success align-self-center&quot;&gt;+ Добавить&lt;/a&gt;
+&lt;/div&gt;
+&lt;form method=&quot;GET&quot; class=&quot;row g-2 mb-3&quot;&gt;
+    &lt;div class=&quot;col-auto&quot;&gt;
+        &lt;input name=&quot;q&quot; value=&quot;{{ request(&#039;q&#039;) }}&quot; class=&quot;form-control&quot; placeholder=&quot;Код группы...&quot;&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;col-auto&quot;&gt;
+        &lt;select name=&quot;specialty_id&quot; class=&quot;form-select&quot;&gt;
+            &lt;option value=&quot;&quot;&gt;Все специальности&lt;/option&gt;
+            @foreach ($specialties as $specialty)
+                &lt;option value=&quot;{{ $specialty-&gt;id }}&quot; @selected(request(&#039;specialty_id&#039;) == $specialty-&gt;id)&gt;{{ $specialty-&gt;name }}&lt;/option&gt;
+            @endforeach
+        &lt;/select&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;col-auto&quot;&gt;
+        &lt;select name=&quot;is_budget&quot; class=&quot;form-select&quot;&gt;
+            &lt;option value=&quot;&quot;&gt;Любая форма&lt;/option&gt;
+            &lt;option value=&quot;1&quot; @selected(request(&#039;is_budget&#039;) === &#039;1&#039;)&gt;Бюджет&lt;/option&gt;
+            &lt;option value=&quot;0&quot; @selected(request(&#039;is_budget&#039;) === &#039;0&#039;)&gt;Платно&lt;/option&gt;
+        &lt;/select&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;col-auto&quot;&gt;
+        &lt;button class=&quot;btn btn-secondary&quot;&gt;Найти&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;col-auto&quot;&gt;
+        &lt;a href=&quot;{{ route(&#039;groups.index&#039;) }}&quot; class=&quot;btn btn-outline-secondary&quot;&gt;Сброс&lt;/a&gt;
+    &lt;/div&gt;
+&lt;/form&gt;
+&lt;table class=&quot;table table-striped align-middle&quot;&gt;
+    &lt;thead&gt;
+    &lt;tr&gt;
+        &lt;th&gt;#&lt;/th&gt;
+        &lt;th&gt;Код&lt;/th&gt;
+        &lt;th&gt;Специальность&lt;/th&gt;
+        &lt;th&gt;Курс&lt;/th&gt;
+        &lt;th&gt;Студентов&lt;/th&gt;
+        &lt;th&gt;Год начала&lt;/th&gt;
+        &lt;th&gt;Бюджет&lt;/th&gt;
+        &lt;th&gt;Дисциплины&lt;/th&gt;
+        &lt;th&gt;&lt;/th&gt;
+    &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+    @forelse ($groups as $group)
+        &lt;tr&gt;
+            &lt;td&gt;{{ $group-&gt;id }}&lt;/td&gt;
+            &lt;td&gt;{{ $group-&gt;code }}&lt;/td&gt;
+            &lt;td&gt;{{ $group-&gt;specialty-&gt;name }}&lt;/td&gt;
+            &lt;td&gt;{{ $group-&gt;course }}&lt;/td&gt;
+            &lt;td&gt;{{ $group-&gt;students_count }}&lt;/td&gt;
+            &lt;td&gt;{{ $group-&gt;start_year }}&lt;/td&gt;
+            &lt;td&gt;
+                @if ($group-&gt;is_budget)
+                    &lt;span class=&quot;badge bg-success&quot;&gt;Бюджет&lt;/span&gt;
+                @else
+                    &lt;span class=&quot;badge bg-secondary&quot;&gt;Платно&lt;/span&gt;
+                @endif
+            &lt;/td&gt;
+            &lt;td&gt;
+                &lt;span class=&quot;badge bg-info text-dark&quot; title=&quot;{{ $group-&gt;disciplines-&gt;pluck(&#039;name&#039;)-&gt;join(&#039;, &#039;) }}&quot;&gt;
+                    {{ $group-&gt;disciplines-&gt;count() }}
+                &lt;/span&gt;
+            &lt;/td&gt;
+            &lt;td class=&quot;text-end&quot;&gt;
+                &lt;a href=&quot;{{ route(&#039;groups.edit&#039;, $group) }}&quot; class=&quot;btn btn-sm btn-outline-primary&quot;&gt;Изменить&lt;/a&gt;
+                &lt;form method=&quot;POST&quot; action=&quot;{{ route(&#039;groups.destroy&#039;, $group) }}&quot; class=&quot;d-inline&quot;
+                      onsubmit=&quot;return confirm(&#039;Удалить группу {{ $group-&gt;code }}?&#039;)&quot;&gt;
+                    @csrf
+                    @method(&#039;DELETE&#039;)
+                    &lt;button class=&quot;btn btn-sm btn-outline-danger&quot;&gt;Удалить&lt;/button&gt;
+                &lt;/form&gt;
+            &lt;/td&gt;
+        &lt;/tr&gt;
+    @empty
+        &lt;tr&gt;
+            &lt;td colspan=&quot;9&quot; class=&quot;text-muted&quot;&gt;Ничего не найдено.&lt;/td&gt;
+        &lt;/tr&gt;
+    @endforelse
+    &lt;/tbody&gt;
+&lt;/table&gt;
+{{ $groups-&gt;links() }}
+@endsection</code></pre>
+<h3><code>resources/views/groups/form.blade.php</code></h3>
+<pre><code class="language-blade">@extends(&#039;layouts.app&#039;)
+
+@section(&#039;content&#039;)
+&lt;h1&gt;{{ $title }}&lt;/h1&gt;
+&lt;form method=&quot;POST&quot; class=&quot;col-lg-8&quot;
+      action=&quot;{{ $group-&gt;exists ? route(&#039;groups.update&#039;, $group) : route(&#039;groups.store&#039;) }}&quot;&gt;
+    @csrf
+    @if ($group-&gt;exists)
+        @method(&#039;PUT&#039;)
+    @endif
+
+    &lt;label class=&quot;form-label&quot;&gt;Специальность&lt;/label&gt;
+    &lt;select name=&quot;specialty_id&quot; class=&quot;form-select @error(&#039;specialty_id&#039;) is-invalid @enderror&quot;&gt;
+        @foreach ($specialties as $specialty)
+            &lt;option value=&quot;{{ $specialty-&gt;id }}&quot; @selected(old(&#039;specialty_id&#039;, $group-&gt;specialty_id) == $specialty-&gt;id)&gt;
+                {{ $specialty-&gt;name }} ({{ $specialty-&gt;code }})
+            &lt;/option&gt;
+        @endforeach
+    &lt;/select&gt;
+    @error(&#039;specialty_id&#039;)
+        &lt;div class=&quot;invalid-feedback d-block&quot;&gt;{{ $message }}&lt;/div&gt;
+    @enderror
+
+    &lt;label class=&quot;form-label mt-2&quot;&gt;Код группы&lt;/label&gt;
+    &lt;input name=&quot;code&quot; value=&quot;{{ old(&#039;code&#039;, $group-&gt;code) }}&quot;
+           class=&quot;form-control @error(&#039;code&#039;) is-invalid @enderror&quot; placeholder=&quot;П-24-67Б&quot;&gt;
+    @error(&#039;code&#039;)
+        &lt;div class=&quot;invalid-feedback d-block&quot;&gt;{{ $message }}&lt;/div&gt;
+    @enderror
+
+    &lt;label class=&quot;form-label mt-2&quot;&gt;Описание&lt;/label&gt;
+    &lt;textarea name=&quot;description&quot; rows=&quot;3&quot;
+              class=&quot;form-control @error(&#039;description&#039;) is-invalid @enderror&quot;&gt;{{ old(&#039;description&#039;, $group-&gt;description) }}&lt;/textarea&gt;
+    @error(&#039;description&#039;)
+        &lt;div class=&quot;invalid-feedback d-block&quot;&gt;{{ $message }}&lt;/div&gt;
+    @enderror
+
+    &lt;div class=&quot;row&quot;&gt;
+        &lt;div class=&quot;col-md-4&quot;&gt;
+            &lt;label class=&quot;form-label mt-2&quot;&gt;Курс&lt;/label&gt;
+            &lt;input type=&quot;number&quot; name=&quot;course&quot; value=&quot;{{ old(&#039;course&#039;, $group-&gt;course) }}&quot;
+                   class=&quot;form-control @error(&#039;course&#039;) is-invalid @enderror&quot;&gt;
+            @error(&#039;course&#039;)
+                &lt;div class=&quot;invalid-feedback d-block&quot;&gt;{{ $message }}&lt;/div&gt;
+            @enderror
+        &lt;/div&gt;
+        &lt;div class=&quot;col-md-4&quot;&gt;
+            &lt;label class=&quot;form-label mt-2&quot;&gt;Количество студентов&lt;/label&gt;
+            &lt;input type=&quot;number&quot; name=&quot;students_count&quot; value=&quot;{{ old(&#039;students_count&#039;, $group-&gt;students_count) }}&quot;
+                   class=&quot;form-control @error(&#039;students_count&#039;) is-invalid @enderror&quot;&gt;
+            @error(&#039;students_count&#039;)
+                &lt;div class=&quot;invalid-feedback d-block&quot;&gt;{{ $message }}&lt;/div&gt;
+            @enderror
+        &lt;/div&gt;
+        &lt;div class=&quot;col-md-4&quot;&gt;
+            &lt;label class=&quot;form-label mt-2&quot;&gt;Год начала обучения&lt;/label&gt;
+            &lt;input type=&quot;number&quot; name=&quot;start_year&quot; value=&quot;{{ old(&#039;start_year&#039;, $group-&gt;start_year) }}&quot;
+                   class=&quot;form-control @error(&#039;start_year&#039;) is-invalid @enderror&quot;&gt;
+            @error(&#039;start_year&#039;)
+                &lt;div class=&quot;invalid-feedback d-block&quot;&gt;{{ $message }}&lt;/div&gt;
+            @enderror
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;form-check my-3&quot;&gt;
+        &lt;input type=&quot;checkbox&quot; name=&quot;is_budget&quot; value=&quot;1&quot; id=&quot;is_budget&quot; class=&quot;form-check-input&quot;
+               @checked(old(&#039;is_budget&#039;, $group-&gt;is_budget))&gt;
+        &lt;label class=&quot;form-check-label&quot; for=&quot;is_budget&quot;&gt;Бюджетное обучение&lt;/label&gt;
+    &lt;/div&gt;
+
+    @php($selected = old(&#039;disciplines&#039;, $group-&gt;exists ? $group-&gt;disciplines-&gt;pluck(&#039;id&#039;)-&gt;all() : []))
+    &lt;div class=&quot;mb-3&quot;&gt;
+        &lt;div class=&quot;form-label&quot;&gt;Дисциплины&lt;/div&gt;
+        &lt;div class=&quot;row&quot;&gt;
+            @foreach ($disciplines as $discipline)
+                &lt;div class=&quot;col-md-4&quot;&gt;
+                    &lt;div class=&quot;form-check&quot;&gt;
+                        &lt;input type=&quot;checkbox&quot; name=&quot;disciplines[]&quot; value=&quot;{{ $discipline-&gt;id }}&quot;
+                               id=&quot;discipline-{{ $discipline-&gt;id }}&quot; class=&quot;form-check-input&quot;
+                               @checked(in_array($discipline-&gt;id, $selected))&gt;
+                        &lt;label class=&quot;form-check-label&quot; for=&quot;discipline-{{ $discipline-&gt;id }}&quot;&gt;{{ $discipline-&gt;name }}&lt;/label&gt;
+                    &lt;/div&gt;
+                &lt;/div&gt;
+            @endforeach
+        &lt;/div&gt;
+        @error(&#039;disciplines&#039;)
+            &lt;div class=&quot;text-danger small&quot;&gt;{{ $message }}&lt;/div&gt;
+        @enderror
+        @error(&#039;disciplines.*&#039;)
+            &lt;div class=&quot;text-danger small&quot;&gt;{{ $message }}&lt;/div&gt;
+        @enderror
+    &lt;/div&gt;
+
+    &lt;button class=&quot;btn btn-primary&quot;&gt;Сохранить&lt;/button&gt;
+    &lt;a href=&quot;{{ route(&#039;groups.index&#039;) }}&quot; class=&quot;btn btn-outline-secondary&quot;&gt;Назад&lt;/a&gt;
+&lt;/form&gt;
+@endsection</code></pre>
+<h3><code>resources/views/specialties/index.blade.php</code></h3>
+<pre><code class="language-blade">@extends(&#039;layouts.app&#039;)
+
+@section(&#039;content&#039;)
+&lt;h1&gt;{{ $title }}&lt;/h1&gt;
+&lt;table class=&quot;table table-striped align-middle&quot;&gt;
+    &lt;thead&gt;
+    &lt;tr&gt;
+        &lt;th&gt;#&lt;/th&gt;
+        &lt;th&gt;Код&lt;/th&gt;
+        &lt;th&gt;Специальность&lt;/th&gt;
+        &lt;th&gt;Групп&lt;/th&gt;
+        &lt;th&gt;&lt;/th&gt;
+    &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+    @forelse ($specialties as $specialty)
+        &lt;tr&gt;
+            &lt;td&gt;{{ $specialty-&gt;id }}&lt;/td&gt;
+            &lt;td&gt;{{ $specialty-&gt;code }}&lt;/td&gt;
+            &lt;td&gt;{{ $specialty-&gt;name }}&lt;/td&gt;
+            &lt;td&gt;{{ $specialty-&gt;study_groups_count }}&lt;/td&gt;
+            &lt;td class=&quot;text-end&quot;&gt;
+                &lt;form method=&quot;POST&quot; action=&quot;{{ route(&#039;specialties.destroy&#039;, $specialty) }}&quot; class=&quot;d-inline&quot;
+                      onsubmit=&quot;return confirm(&#039;Удалить специальность {{ $specialty-&gt;name }}? Вместе с ней будут удалены групп: {{ $specialty-&gt;study_groups_count }}.&#039;)&quot;&gt;
+                    @csrf
+                    @method(&#039;DELETE&#039;)
+                    &lt;button class=&quot;btn btn-sm btn-outline-danger&quot;&gt;Удалить&lt;/button&gt;
+                &lt;/form&gt;
+            &lt;/td&gt;
+        &lt;/tr&gt;
+    @empty
+        &lt;tr&gt;
+            &lt;td colspan=&quot;5&quot; class=&quot;text-muted&quot;&gt;Специальностей нет.&lt;/td&gt;
+        &lt;/tr&gt;
+    @endforelse
+    &lt;/tbody&gt;
+&lt;/table&gt;
+@endsection</code></pre>
+<hr>
+
+<h2>13. Git</h2>
+<p>История коммитов по этапам работы сохранена в файле <code>git-log-lpr19.txt</code> (команда <code>git log --date=iso --stat &gt; git-log-lpr19.txt</code>). В файл входит полная история репозитория на момент генерации; коммиты с префиксом <code>ЛПР20</code> относятся к следующей лабораторной работе, которая продолжает этот же проект.</p>
+<p>Автоматические тесты: <strong>9 тестов, 64 проверки — все проходят</strong> (<code>php artisan test --filter='StudyGroupTest|ExampleTest'</code>).</p>
+</body>
+</html>

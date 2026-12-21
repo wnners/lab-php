@@ -1,0 +1,243 @@
+commit e2e618f7f062ae7a099945b55c170057508c82bb
+Author: Каиржанов Адиль <kairzhanov@example.com>
+Date:   2026-12-21 12:14:24 +0500
+
+    ЛПР20: отчёт
+
+ REPORT_LPR20.md | 627 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 627 insertions(+)
+
+commit b88b686852a03802d4891496729345ccb8cd93ab
+Author: Каиржанов Адиль <kairzhanov@example.com>
+Date:   2026-12-21 12:11:56 +0500
+
+    ЛПР20 п.5: коллекция и окружение Postman
+
+ postman/LPR20_Kairzhanov.postman_collection.json  | 630 ++++++++++++++++++++++
+ postman/LPR20_kairzhanov.postman_environment.json |  27 +
+ 2 files changed, 657 insertions(+)
+
+commit 65c449ee6a65d7e3d1d2ffb13304cc04c21527ec
+Author: Каиржанов Адиль <kairzhanov@example.com>
+Date:   2026-12-21 12:10:17 +0500
+
+    ЛПР19: согласование данных групп с ЛПР18 и защита от дублей кодов
+
+ database/factories/StudyGroupFactory.php |  2 +-
+ database/seeders/DatabaseSeeder.php      | 22 +++++++++++++++++++---
+ 2 files changed, 20 insertions(+), 4 deletions(-)
+
+commit 4c12f28bef515733459d8116463fa5c15218fb7d
+Author: Каиржанов Адиль <kairzhanov@example.com>
+Date:   2026-12-21 12:08:56 +0500
+
+    ЛПР20 п.4: ошибки API в формате C
+
+ bootstrap/app.php | 30 ++++++++++++++++++++++++++++++
+ 1 file changed, 30 insertions(+)
+
+commit 555111ff2d5252790f8f7f97af8aa650f1d381f8
+Author: Каиржанов Адиль <kairzhanov@example.com>
+Date:   2026-12-21 12:08:27 +0500
+
+    ЛПР20 п.3: API-контроллер, Form Request и маршруты групп
+
+ app/Http/Controllers/Api/StudyGroupController.php | 70 ++++++++++++++++++++
+ app/Http/Requests/Api/StudyGroupApiRequest.php    | 79 +++++++++++++++++++++++
+ routes/api.php                                    |  5 ++
+ 3 files changed, 154 insertions(+)
+
+commit 768ae3aeef936e81757793c5cbb26a81c969abdc
+Author: Каиржанов Адиль <kairzhanov@example.com>
+Date:   2026-12-21 12:07:31 +0500
+
+    ЛПР20 п.2: формат ответа C и ресурс StudyGroupResource
+
+ app/Http/Resources/StudyGroupResource.php | 28 +++++++++++++++++++++++
+ app/Support/ApiFormat.php                 | 37 +++++++++++++++++++++++++++++++
+ 2 files changed, 65 insertions(+)
+
+commit 953e71e1725ac74332854160e70069b99f7d7515
+Author: Каиржанов Адиль <kairzhanov@example.com>
+Date:   2026-12-21 12:07:11 +0500
+
+    ЛПР20 п.1: подключение API, Sanctum и ping
+
+ bootstrap/app.php                                  |  1 +
+ composer.json                                      |  1 +
+ composer.lock                                      | 66 +++++++++++++++-
+ config/sanctum.php                                 | 87 ++++++++++++++++++++++
+ ..._070702_create_personal_access_tokens_table.php | 33 ++++++++
+ routes/api.php                                     |  9 +++
+ 6 files changed, 196 insertions(+), 1 deletion(-)
+
+commit 88fb68f3c5cf6dec6fc43817716420f8e9cfbf24
+Author: Евполов Владислав <itzmeowzer@gmail.com>
+Date:   2026-12-21 12:05:19 +0500
+
+    ЛПР19: тесты CRUD, валидации и фильтров
+
+ tests/Feature/ExampleTest.php    |  10 +-
+ tests/Feature/StudyGroupTest.php | 195 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 197 insertions(+), 8 deletions(-)
+
+commit 6e3b6029b2bce90a7d5f63f30f2d7e892aac881e
+Author: Евполов Владислав <itzmeowzer@gmail.com>
+Date:   2026-12-21 12:05:19 +0500
+
+    ЛПР19 ⭐: фильтры, страница специальностей и связь с дисциплинами M:N
+
+ app/Http/Controllers/SpecialtyController.php       | 24 ++++++++++++++
+ app/Http/Controllers/StudyGroupController.php      | 24 +++++++++++---
+ app/Http/Requests/StudyGroupRequest.php            |  9 ++++-
+ app/Models/Discipline.php                          | 19 +++++++++++
+ app/Models/StudyGroup.php                          |  6 ++++
+ app/Providers/AppServiceProvider.php               |  4 +--
+ database/factories/DisciplineFactory.php           | 31 ++++++++++++++++++
+ .../2026_12_21_065728_create_disciplines_table.php | 22 +++++++++++++
+ ..._065729_create_discipline_study_group_table.php | 22 +++++++++++++
+ database/seeders/DatabaseSeeder.php                | 12 +++++--
+ resources/views/groups/form.blade.php              | 23 +++++++++++++
+ resources/views/groups/index.blade.php             | 26 ++++++++++++++-
+ resources/views/layouts/app.blade.php              |  3 +-
+ resources/views/specialties/index.blade.php        | 38 ++++++++++++++++++++++
+ routes/web.php                                     |  2 ++
+ 15 files changed, 253 insertions(+), 12 deletions(-)
+
+commit bd60e0ed134138247685128f1c677d1f0bb27876
+Author: Евполов Владислав <itzmeowzer@gmail.com>
+Date:   2026-12-21 12:05:19 +0500
+
+    ЛПР19: персональные данные Каиржанов Адиль, SLUG kairzhanov
+
+ .env.example | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+commit dbe6859043b41f840b20e2c367128c8605dc0455
+Author: Евполов Владислав <itzmeowzer@gmail.com>
+Date:   2026-12-21 11:59:24 +0500
+
+    ЛПР19 п.6: удаление группы, полный цикл CRUD
+
+ app/Http/Controllers/StudyGroupController.php | 7 +++++++
+ resources/views/groups/index.blade.php        | 6 ++++++
+ routes/web.php                                | 2 +-
+ 3 files changed, 14 insertions(+), 1 deletion(-)
+
+commit 8225167de5a2ac0efe43fe8bda0e320bd436ac01
+Author: Евполов Владислав <itzmeowzer@gmail.com>
+Date:   2026-12-21 11:59:16 +0500
+
+    ЛПР19 п.5: формы добавления и редактирования, валидация
+
+ app/Http/Controllers/StudyGroupController.php | 34 ++++++++++++
+ app/Http/Requests/StudyGroupRequest.php       | 71 +++++++++++++++++++++++++
+ resources/views/groups/form.blade.php         | 74 +++++++++++++++++++++++++++
+ resources/views/groups/index.blade.php        |  7 ++-
+ routes/web.php                                |  4 +-
+ 5 files changed, 188 insertions(+), 2 deletions(-)
+
+commit d7a8cb1b3e783f497732721fcc36399ce92a0c60
+Author: Евполов Владислав <itzmeowzer@gmail.com>
+Date:   2026-12-21 11:58:38 +0500
+
+    ЛПР19 п.4: список групп с пагинацией и поиском
+
+ app/Http/Controllers/StudyGroupController.php | 25 +++++++++++++
+ app/Providers/AppServiceProvider.php          | 10 ++----
+ resources/views/groups/index.blade.php        | 52 +++++++++++++++++++++++++++
+ resources/views/layouts/app.blade.php         | 32 +++++++++++++++++
+ routes/web.php                                |  6 ++--
+ 5 files changed, 114 insertions(+), 11 deletions(-)
+
+commit 4b311fad4c592950f2bba37fa8d46e76e49e842a
+Author: Евполов Владислав <itzmeowzer@gmail.com>
+Date:   2026-12-21 11:58:15 +0500
+
+    ЛПР19 п.3: изменение таблицы, фабрики и сидер
+
+ database/factories/SpecialtyFactory.php            | 28 ++++++++++++
+ database/factories/StudyGroupFactory.php           | 33 ++++++++++++++
+ ...65748_add_description_to_study_groups_table.php | 24 ++++++++++
+ database/seeders/DatabaseSeeder.php                | 51 +++++++++++++++++-----
+ 4 files changed, 124 insertions(+), 12 deletions(-)
+
+commit 92bd51db75f9503dd9200d5169e08984e449f70e
+Author: Евполов Владислав <itzmeowzer@gmail.com>
+Date:   2026-12-21 11:57:45 +0500
+
+    ЛПР19 п.2: миграции и модели Specialty, StudyGroup
+
+ app/Models/Specialty.php                           | 19 ++++++++++++
+ app/Models/StudyGroup.php                          | 34 ++++++++++++++++++++++
+ .../2026_12_21_065726_create_specialties_table.php | 23 +++++++++++++++
+ ...2026_12_21_065727_create_study_groups_table.php | 27 +++++++++++++++++
+ 4 files changed, 103 insertions(+)
+
+commit 9ee10b94c0951566c4b11719c8aefaf7a3a39f9d
+Author: Евполов Владислав <itzmeowzer@gmail.com>
+Date:   2026-12-21 11:56:56 +0500
+
+    ЛПР19 п.1: установка Laravel и настройка окружения
+
+ .editorconfig                                      |   18 +
+ .env.example                                       |   45 +
+ .gitattributes                                     |   11 +
+ .gitignore                                         |   27 +
+ .npmrc                                             |    2 +
+ AGENTS.md                                          |   47 +
+ CLAUDE.md                                          |   47 +
+ README.md                                          |   58 +
+ app/Http/Controllers/Controller.php                |    8 +
+ app/Models/User.php                                |   32 +
+ app/Providers/AppServiceProvider.php               |   24 +
+ artisan                                            |   18 +
+ bootstrap/app.php                                  |   21 +
+ bootstrap/cache/.gitignore                         |    2 +
+ bootstrap/providers.php                            |    7 +
+ composer.json                                      |   86 +
+ composer.lock                                      | 8464 ++++++++++++++++++++
+ config/app.php                                     |  126 +
+ config/auth.php                                    |  117 +
+ config/cache.php                                   |  136 +
+ config/database.php                                |  184 +
+ config/filesystems.php                             |   80 +
+ config/lab.php                                     |    9 +
+ config/logging.php                                 |  140 +
+ config/mail.php                                    |  118 +
+ config/queue.php                                   |  129 +
+ config/services.php                                |   38 +
+ config/session.php                                 |  233 +
+ database/.gitignore                                |    1 +
+ database/factories/UserFactory.php                 |   45 +
+ .../0001_01_01_000000_create_users_table.php       |   49 +
+ .../0001_01_01_000001_create_cache_table.php       |   35 +
+ .../0001_01_01_000002_create_jobs_table.php        |   59 +
+ database/seeders/DatabaseSeeder.php                |   25 +
+ package.json                                       |   19 +
+ phpunit.xml                                        |   36 +
+ public/.htaccess                                   |   25 +
+ public/favicon.ico                                 |    0
+ public/index.php                                   |   20 +
+ public/robots.txt                                  |    2 +
+ resources/css/app.css                              |    9 +
+ resources/js/app.js                                |    1 +
+ resources/views/welcome.blade.php                  |  223 +
+ routes/console.php                                 |    8 +
+ routes/web.php                                     |    7 +
+ storage/app/.gitignore                             |    4 +
+ storage/app/private/.gitignore                     |    2 +
+ storage/app/public/.gitignore                      |    2 +
+ storage/framework/.gitignore                       |   10 +
+ storage/framework/cache/.gitignore                 |    4 +
+ storage/framework/cache/data/.gitignore            |    2 +
+ storage/framework/cache/locks/.gitignore           |    2 +
+ storage/framework/sessions/.gitignore              |    2 +
+ storage/framework/testing/.gitignore               |    2 +
+ storage/framework/views/.gitignore                 |    2 +
+ storage/logs/.gitignore                            |    2 +
+ tests/Feature/ExampleTest.php                      |   19 +
+ tests/TestCase.php                                 |   10 +
+ tests/Unit/ExampleTest.php                         |   16 +
+ vite.config.js                                     |   24 +
+ 60 files changed, 10894 insertions(+)

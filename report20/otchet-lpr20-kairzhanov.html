@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЛПР № 20 — Отчёт · Каиржанов Адиль</title>
+<style>
+@page{size:A4; margin:16mm 14mm 15mm 14mm}
+*{box-sizing:border-box}
+body{font-family:"Times New Roman",Georgia,serif; font-size:12.5pt; line-height:1.45; color:#16181d; max-width:900px; margin:28px auto; padding:0 22px; background:#fff}
+h1,h2,h3{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; line-height:1.22; color:#0b1b3a}
+h1{font-size:23pt; margin:0 0 8px; letter-spacing:-.02em; border-bottom:3px solid #0a84ff; padding-bottom:10px}
+h2{font-size:15.5pt; margin:26px 0 8px; padding-bottom:5px; border-bottom:1px solid #d5dbe6; color:#0a3d91}
+h3{font-size:12.5pt; margin:18px 0 6px; color:#12275a}
+p{margin:8px 0}
+table{border-collapse:collapse; width:100%; margin:12px 0; font-size:11pt; page-break-inside:avoid}
+th,td{border:1px solid #c3cad6; padding:6px 9px; vertical-align:top; text-align:left}
+th{background:#eef3fb; font-family:"Segoe UI",Arial,sans-serif; font-size:10pt; letter-spacing:.02em}
+tbody tr:nth-child(even) td{background:#fafbfd}
+code{font-family:Consolas,"SF Mono","Courier New",monospace; font-size:9.8pt; background:#eef1f6; padding:1px 5px; border-radius:4px; color:#0b2a5a}
+pre{background:#f6f8fb; border:1px solid #d7dde8; border-radius:8px; padding:11px 14px; overflow-x:auto; font-size:9pt; line-height:1.4; page-break-inside:avoid; margin:10px 0}
+pre code{background:none; padding:0; font-size:inherit; color:#1b2333; border-radius:0}
+img{max-width:100%; height:auto; display:block; border:1px solid #d0d7e2; border-radius:8px; margin:8px auto 4px; box-shadow:0 4px 14px rgba(15,35,80,.08)}
+figure{margin:14px 0; text-align:center; page-break-inside:avoid}
+figure img{margin-left:auto; margin-right:auto}
+figcaption{font-family:"Segoe UI",Arial,sans-serif; font-size:9.5pt; color:#647084; margin-top:5px}
+hr{border:0; border-top:1px solid #d5dbe6; margin:22px 0}
+strong{color:#0b1530}
+a{color:#0a60d0}
+ul,ol{margin:8px 0 8px 22px}
+li{margin:4px 0}
+@media print{body{max-width:none; margin:0; padding:0} h1,h2,h3{page-break-after:avoid} pre,table,figure,img{page-break-inside:avoid} a{color:inherit; text-decoration:none}}
+</style>
+</head>
+<body>
+<h1>Лабораторно-практическая работа № 20</h1>
+<h2>Разработка REST API сервера на Laravel</h2>
+<p><strong>Выполнил:</strong> Каиржанов Адиль<br><strong>Группа:</strong> П-24-67Б<br><strong>Дисциплина:</strong> Web-программирование<br><strong>Вариант V = 15:</strong> Колледж (Specialty — специальность, StudyGroup — группа, Discipline — дисциплина)</p>
+<hr>
+<h2>1. Карточка персональных параметров</h2>
+<table><thead><tr><th>Параметр</th><th>Значение</th></tr></thead><tbody>
+<tr><td>ФИО</td><td>Каиржанов Адиль</td></tr>
+<tr><td>Группа</td><td>П-24-67Б</td></tr>
+<tr><td>N</td><td>15</td></tr>
+<tr><td>V = ((N − 1) mod 30) + 1</td><td>15 — Колледж</td></tr>
+<tr><td>SLUG</td><td>kairzhanov</td></tr>
+<tr><td>PORT = 8100 + N</td><td>8115</td></tr>
+<tr><td>ITEMS = 5 + (N mod 3)</td><td>5</td></tr>
+<tr><td>CODE_L = 2 + (N mod 2)</td><td>3</td></tr>
+<tr><td>CODE_D = 2 + (N mod 4)</td><td>5</td></tr>
+<tr><td>DB = lpr_ + SLUG</td><td>lpr_kairzhanov</td></tr>
+<tr><td>PER_PAGE = 3 + (N mod 4)</td><td>6</td></tr>
+<tr><td>MIN_LEN = 2 + (N mod 3)</td><td>2</td></tr>
+<tr><td>STR_LEN = 100 + 3·N</td><td>145</td></tr>
+<tr><td>SEED = 12 + N</td><td>27</td></tr>
+<tr><td>PARENTS = 3 + (N mod 3)</td><td>3</td></tr>
+<tr><td>ON_DELETE (N нечётный)</td><td>cascade</td></tr>
+<tr><td>SORT (N нечётный)</td><td>по основному строковому полю А→Я (<code>orderBy('code')</code>)</td></tr>
+<tr><td>FORMAT = N mod 3</td><td>0 → C</td></tr>
+<tr><td>STAT = N mod 4</td><td>3 → sum</td></tr>
+<tr><td>Код занятия</td><td>K7-ROSA (в <code>.env</code>; заменить на код, выданный преподавателем)</td></tr>
+<tr><td>APP_NAME</td><td>LPR kairzhanov</td></tr>
+<tr><td>URL запуска</td><td>http://127.0.0.1:8115</td></tr>
+<tr><td>Laravel / PHP</td><td>13.48.0 / 8.5.4 (CLI), сервер: PHP 8.4.19</td></tr>
+<tr><td>API-пакет</td><td>laravel/sanctum 4.5.0 (установлен <code>php artisan install:api</code>)</td></tr>
+<tr><td>Postman</td><td>коллекция «LPR20 Каиржанов», окружение «LPR20 kairzhanov»</td></tr>
+</tbody></table>
+<p><strong>Предметная область:</strong> колледж. Родительская сущность — <code>Specialty</code> (специальность: <code>code</code>, <code>name</code>), основная сущность — <code>StudyGroup</code> (группа: <code>code</code> str(20)→145, <code>course</code> int, <code>students_count</code> int, <code>start_year</code> int, <code>is_budget</code> bool; в ЛПР № 19 добавлено поле <code>description</code>). Сущность <code>Discipline</code> относится к связи «многие-ко-многим».</p>
+<p>Специальность — <strong>«Разработчик программного обеспечения»</strong> (код 06130100). В базе 27 групп (<code>SEED = 27</code>) и 3 специальности (<code>PARENTS = 3</code>), среди групп: П-24-67Б (8 студентов: Адиль, Влад, Ильяр, Батыр, Жандос, Жан, Милана, Кирилл), П-24-68Б, П-24-66Б.</p>
+<p><strong>Персональный формат C:</strong> ключи snake_case, логические значения — <code>"yes"</code>/<code>"no"</code>; успешный ответ — <code>code</code>, <code>payload</code>, <code>timestamp</code> (<code>now()-&gt;toIso8601String()</code>), <code>sign</code> = <code>"&lt;SLUG&gt;/&lt;LAB_CODE&gt;"</code> (<code>"kairzhanov/K7-ROSA"</code>); список дополнительно содержит <code>page: {number, size, total_items, total_pages}</code>; ошибка — <code>code</code>, <code>payload: null</code>, <code>error</code>, <code>timestamp</code>, <code>sign</code>, а ключ <code>invalid</code> с ошибками полей добавляется только для кода 422. Код в теле всегда совпадает с HTTP-кодом.</p>
+<p><strong>Отметки КТ:</strong></p>
+<ul><li>КТ 20.1 — запуск коллекции при преподавателе; ответ 404 и 422 в формате C: выполнено (скриншоты 16-run-collection.png, 12-not-found-404.png, 07-validation-422.png).</li></ul>
+<hr>
+<h2>2. Наблюдение 1. Подключение API и запрос ping</h2>
+<p>Командой <code>php artisan install:api</code> создан файл <code>routes/api.php</code> (все его маршруты получают префикс <code>/api</code>), он подключён в <code>bootstrap/app.php</code> параметром <code>api:</code> в <code>withRouting(...)</code>; установлен пакет <code>laravel/sanctum 4.5.0</code> и выполнена миграция <code>personal_access_tokens</code>.</p>
+<p>В Postman создано окружение <strong>LPR20 kairzhanov</strong> с переменными <code>base_url = http://127.0.0.1:8115/api</code>, <code>item_id</code> (пусто) и <code>lab_code = K7-ROSA</code>, создана коллекция <strong>LPR20 Каиржанов</strong> с заголовком <code>Accept: application/json</code> (на уровне коллекции и в каждом запросе).</p>
+<p>Запрос <code>GET {{base_url}}/ping</code> вернул <strong>200 OK</strong> за <strong>44 мс</strong>, размер тела <strong>76 Б</strong>:</p>
+<pre><code class="language-json">{&quot;message&quot;:&quot;pong&quot;,&quot;time&quot;:&quot;2026-12-21T07:29:54+00:00&quot;,&quot;student&quot;:&quot;kairzhanov&quot;}</code></pre>
+<p>Заголовок ответа <code>Content-Type: application/json</code> (кодировка UTF-8, кириллица в JSON-ответах не экранируется благодаря <code>JSON_UNESCAPED_UNICODE</code>). Остальные заголовки ответа: <code>Host: 127.0.0.1:8115</code>, <code>Connection: close</code>, <code>X-Powered-By: PHP/8.4.19</code>, <code>Cache-Control: no-cache, private</code>, <code>Date</code>, <code>Access-Control-Allow-Origin: *</code>.</p>
+<figure><img src="screens/01-ping.png" alt="Запрос GET /api/ping в Postman"><figcaption>Скриншот 01. Запрос 00 Ping в Postman: статус 200 OK, время 44 мс, тело ответа</figcaption></figure>
+<figure><img src="screens/02-ping-headers.png" alt="Заголовки ответа ping"><figcaption>Скриншот 02. Вкладка Headers ответа ping: Content-Type: application/json</figcaption></figure>
+<figure><img src="screens/03-environment.png" alt="Окружение LPR20 kairzhanov"><figcaption>Скриншот 03. Окружение Postman «LPR20 kairzhanov»: base_url, item_id, lab_code</figcaption></figure>
+<hr>
+<h2>3. Наблюдение 2. Коллекция Postman и Run collection</h2>
+<p>Коллекция содержит 11 запросов (00–10): ping, список групп, создание, создание с пустым телом, получение, PATCH, PUT, DELETE, GET удалённой группы, PATCH без id и POST с битым JSON. Для каждого запроса на вкладке Scripts → Post-response написаны тесты (всего 26 проверок). На скриншоте 15 показана вкладка Test Results запроса 01 — 5/5 проверок пройдено.</p>
+<p><strong>Первый запуск</strong> (Run collection / Newman 6.2.3): <strong>11 запросов, 26 проверок, 0 ошибок</strong>, длительность <strong>1,48 с</strong> (1482 мс), среднее время ответа 49.09090909090909 мс (min 24 мс, max 66 мс). Все запросы и проверки зелёные (скриншот 16).</p>
+<p><strong>Второй запуск подряд:</strong> снова <strong>11 запросов, 26 проверок, 0 ошибок</strong>, длительность 1350 мс, среднее время 49 мс. Все тесты прошли.</p>
+<p><strong>Почему второй запуск успешен.</strong> Коллекция «самоочищается»: запрос 02 создаёт группу с кодом <code>П-24-69Я</code> и сохраняет её <code>id</code> (в запуске — 33) в переменную окружения <code>item_id</code>; запрос 07 удаляет эту же группу, освобождая код. Следующий запуск снова создаёт группу и снова получает 201. Если запуск прервать до запроса 07 (или DELETE не сработает), группа <code>П-24-69Я</code> останется в БД, и при следующем запуске запрос 02 вернёт <code>422</code> с ошибкой <code>code: «Группа с таким кодом уже существует.»</code> — тогда нужно удалить оставшуюся группу или выполнить <code>php artisan migrate:fresh --seed</code>.</p>
+<figure><img src="screens/16-run-collection.png" alt="Результаты Run collection"><figcaption>Скриншот 16. Collection Runner: 11 запросов, 26 проверок, 0 ошибок, длительность 1,48 с</figcaption></figure>
+<figure><img src="screens/18-terminal-newman.png" alt="Запуск коллекции через Newman"><figcaption>Скриншот 18. Вывод Newman: все 11 запросов выполнены, 26 проверок, 0 ошибок</figcaption></figure>
+<p>Дополнительные проверки:</p>
+<figure><img src="screens/17-terminal-routes.png" alt="Список API-маршрутов"><figcaption>Скриншот 17. php artisan route:list --path=api: 6 маршрутов, имена api.groups.* и api/ping</figcaption></figure>
+<figure><img src="screens/19-terminal-tests.png" alt="Результат php artisan test"><figcaption>Скриншот 19. Тесты ЛПР № 19 не сломаны: 9 тестов, 64 проверки, все прошли</figcaption></figure>
+<hr>
+<h2>4. Наблюдение 3. PUT и PATCH, PATCH без id, битый JSON</h2>
+<h3>1. Почему PATCH с одним полем вернул 200, а PUT с одним полем — 422</h3>
+<p>В <code>app/Http/Requests/Api/StudyGroupApiRequest.php</code> обязательность полей зависит от метода:</p>
+<pre><code class="language-php">$required = $this-&gt;isMethod('PATCH') ? 'sometimes' : 'required';</code></pre>
+<p>Для <code>PATCH</code> все обязательные поля получают правило <code>sometimes</code> — проверяются только те поля, которые реально пришли в теле. Запрос <code>PATCH {{base_url}}/groups/{{item_id}}</code> с телом <code>{"students_count": 10}</code> прошёл валидацию, изменилось только <code>students_count</code> (10), остальные поля остались прежними, ответ <strong>200 OK</strong> (скриншот 09).</p>
+<p>Для <code>PUT</code> поля обязательны (<code>required</code>): сущность заменяется целиком. В теле <code>{"students_count": 11}</code> нет <code>specialty_id</code>, <code>code</code>, <code>course</code>, <code>start_year</code> — валидация вернула <strong>422</strong>, в <code>invalid</code> перечислены только отсутствующие обязательные поля; <code>students_count</code> ошибки не содержит, так как передан корректно (скриншот 10).</p>
+<figure><img src="screens/09-patch-200.png" alt="PATCH одного поля"><figcaption>Скриншот 09. PATCH {{base_url}}/groups/{{item_id}} с одним полем students_count — 200 OK</figcaption></figure>
+<figure><img src="screens/10-put-one-field-422.png" alt="PUT одного поля"><figcaption>Скриншот 10. PUT {{base_url}}/groups/{{item_id}} с одним полем — 422, не хватает обязательных полей</figcaption></figure>
+<h3>2. Что вернёт PATCH /api/groups (без id) и почему</h3>
+<p>Ответ <strong>405 Method Not Allowed</strong> в формате C (скриншот 13):</p>
+<pre><code class="language-json">{&quot;code&quot;:405,&quot;payload&quot;:null,&quot;error&quot;:&quot;Метод не поддерживается для этого адреса&quot;,&quot;timestamp&quot;:&quot;2026-12-21T07:29:55+00:00&quot;,&quot;sign&quot;:&quot;kairzhanov/K7-ROSA&quot;}</code></pre>
+<p>Маршрут <code>/api/groups</code> (<code>api.groups.index</code>, <code>api.groups.store</code>) поддерживает только <code>GET</code>, <code>HEAD</code>, <code>POST</code>. Метод <code>PATCH</code> есть только у маршрута <code>/api/groups/{group}</code> (<code>api.groups.update</code>). Роутер Laravel выбрасывает <code>MethodNotAllowedHttpException</code> (наследник <code>HttpException</code>), который перехватывается render-замыканием в <code>bootstrap/app.php</code> и превращается в JSON формата C с кодом 405.</p>
+<figure><img src="screens/13-patch-no-id-405.png" alt="PATCH без id"><figcaption>Скриншот 13. PATCH {{base_url}}/groups без id — 405 Method Not Allowed в формате C</figcaption></figure>
+<h3>3. Что вернёт POST с битым JSON {"code": и почему не 400</h3>
+<p>Ответ <strong>422 Unprocessable Content</strong> в формате C, в <code>invalid</code> — ошибки обязательных полей <code>specialty_id</code>, <code>code</code>, <code>course</code>, <code>students_count</code>, <code>start_year</code> (скриншот 14).</p>
+<p>Laravel при разборе тела запроса вызывает <code>json_decode</code> без исключения: при синтаксической ошибке возвращается <code>null</code>, и запрос рассматривается как запрос с пустым телом (входных полей нет). Поэтому срабатывает обычная валидация <code>required</code> и возвращается 422. Код 400 означает некорректный синтаксис запроса на уровне HTTP; Laravel по умолчанию не преобразует ошибку <code>json_decode</code> в 400, а передаёт пустой набор входных данных в валидатор.</p>
+<figure><img src="screens/14-broken-json-422.png" alt="POST с битым JSON"><figcaption>Скриншот 14. POST {{base_url}}/groups с телом {&quot;code&quot;: — 422, ошибки обязательных полей</figcaption></figure>
+<hr>
+<h2>5. Запросы коллекции и результаты</h2>
+<table><thead><tr><th>№</th><th>Запрос</th><th>Параметры / тело</th><th>Код</th><th>Время</th><th>Размер</th><th>Тесты</th><th>Скриншот</th></tr></thead><tbody>
+<tr><td>1</td><td><code>GET /api/ping</code></td><td>—</td><td><b>200</b></td><td>44 мс</td><td>76 Б</td><td>2/2</td><td><code>01-ping.png, 02-ping-headers.png</code></td></tr>
+<tr><td>2</td><td><code>GET /api/groups?per_page=2&amp;sort=-code</code></td><td>query: <code>per_page=2</code>, <code>sort=-code</code></td><td><b>200</b></td><td>58 мс</td><td>735 Б</td><td>5/5</td><td><code>04-groups-index.png, 15-tests-tab.png</code></td></tr>
+<tr><td>3</td><td><code>POST /api/groups</code></td><td>JSON-тело с полями группы (см. скриншот 05)</td><td><b>201</b></td><td>61 мс</td><td>408 Б</td><td>3/3</td><td><code>05-group-created-201.png, 06-location-header.png</code></td></tr>
+<tr><td>4</td><td><code>POST /api/groups</code></td><td><code>{}</code></td><td><b>422</b></td><td>66 мс</td><td>561 Б</td><td>2/2</td><td><code>07-validation-422.png</code></td></tr>
+<tr><td>5</td><td><code>GET /api/groups/33</code></td><td>—</td><td><b>200</b></td><td>54 мс</td><td>408 Б</td><td>2/2</td><td><code>08-group-show-200.png</code></td></tr>
+<tr><td>6</td><td><code>PATCH /api/groups/33</code></td><td><code>{"students_count": 10}</code></td><td><b>200</b></td><td>53 мс</td><td>408 Б</td><td>2/2</td><td><code>09-patch-200.png</code></td></tr>
+<tr><td>7</td><td><code>PUT /api/groups/33</code></td><td><code>{"students_count": 11}</code></td><td><b>422</b></td><td>53 мс</td><td>463 Б</td><td>2/2</td><td><code>10-put-one-field-422.png</code></td></tr>
+<tr><td>8</td><td><code>DELETE /api/groups/33</code></td><td>—</td><td><b>204</b></td><td>38 мс</td><td>0 Б</td><td>2/2</td><td><code>11-delete-204.png</code></td></tr>
+<tr><td>9</td><td><code>GET /api/groups/33</code></td><td>—</td><td><b>404</b></td><td>47 мс</td><td>136 Б</td><td>2/2</td><td><code>12-not-found-404.png</code></td></tr>
+<tr><td>10</td><td><code>PATCH /api/groups</code></td><td><code>{"students_count": 10}</code></td><td><b>405</b></td><td>42 мс</td><td>181 Б</td><td>2/2</td><td><code>13-patch-no-id-405.png</code></td></tr>
+<tr><td>11</td><td><code>POST /api/groups</code></td><td>битый JSON <code>{"code":</code></td><td><b>422</b></td><td>24 мс</td><td>561 Б</td><td>2/2</td><td><code>14-broken-json-422.png</code></td></tr>
+</tbody></table>
+<p>Сводка получена из фактического запуска коллекции (Newman, скриншоты 16 и 18). Ниже — скриншоты остальных запросов.</p>
+<h3>Список групп — <code>GET /api/groups?per_page=2&amp;sort=-code</code></h3>
+<p>Параметры <code>per_page=2</code> и <code>sort=-code</code> показаны на вкладке Params. Ответ 200 OK: <code>payload</code> содержит 2 группы, <code>page</code> = <code>{"number":1,"size":2,"total_items":27,"total_pages":14}</code>, <code>sign</code> = <code>"kairzhanov/K7-ROSA"</code>; у каждой группы есть вложенный объект <code>specialty</code> (id, code, name) и признак <code>is_budget</code> в виде <code>"yes"</code>/<code>"no"</code>. Без параметра <code>sort</code> список сортируется по <code>code</code> по возрастанию (А→Я), <code>per_page</code> по умолчанию равен 6 (<code>PER_PAGE</code>).</p>
+<figure><img src="screens/04-groups-index.png" alt="Список групп в Postman"><figcaption>Скриншот 04. GET {{base_url}}/groups?per_page=2&amp;sort=-code — 200 OK, пагинация и формат C</figcaption></figure>
+<figure><img src="screens/15-tests-tab.png" alt="Test Results запроса 01"><figcaption>Скриншот 15. Вкладка Test Results запроса 01: 5/5 проверок пройдено</figcaption></figure>
+<h3>Создание группы — <code>POST /api/groups</code></h3>
+<p>Корректное тело запроса: <code>specialty_id = 1</code> («Разработчик программного обеспечения»), <code>code = "П-24-69Я"</code>, <code>description = "Тестовая группа для Postman"</code>, <code>course = 3</code>, <code>students_count = 12</code>, <code>start_year = 2024</code>, <code>is_budget = true</code>. Ответ <strong>201 Created</strong>, в <code>payload</code> — созданная группа с <code>id = 33</code> и <code>is_budget = "yes"</code>; в заголовке <code>Location: http://127.0.0.1:8115/api/groups/33</code> (скриншот 06). Тест сохраняет <code>id</code> в переменную окружения <code>item_id</code> для следующих запросов.</p>
+<figure><img src="screens/05-group-created-201.png" alt="Создание группы"><figcaption>Скриншот 05. POST {{base_url}}/groups — 201 Created, тело запроса и ответа</figcaption></figure>
+<figure><img src="screens/06-location-header.png" alt="Заголовок Location"><figcaption>Скриншот 06. Заголовки ответа 201: Location: http://127.0.0.1:8115/api/groups/33</figcaption></figure>
+<h3>Пустое тело — <code>POST /api/groups</code> с телом <code>{}</code></h3>
+<p>Ответ <strong>422</strong>, <code>payload: null</code>, <code>error: "Ошибка валидации данных"</code>, в <code>invalid</code> — все 5 обязательных полей: <code>specialty_id</code>, <code>code</code>, <code>course</code>, <code>students_count</code>, <code>start_year</code>.</p>
+<figure><img src="screens/07-validation-422.png" alt="Ошибка валидации 422"><figcaption>Скриншот 07. POST {{base_url}}/groups с телом {} — 422 и ошибки в invalid</figcaption></figure>
+<h3>Получение, удаление и ответ 404</h3>
+<p><code>GET {{base_url}}/groups/{{item_id}}</code> возвращает созданную группу (200 OK). После <code>DELETE</code> сервер отвечает <strong>204 No Content</strong> с пустым телом (скриншот 11), а повторный <code>GET</code> по тому же адресу — <strong>404 Not Found</strong> в формате C с сообщением «Ресурс не найден» и без ключа <code>invalid</code> (скриншот 12).</p>
+<figure><img src="screens/08-group-show-200.png" alt="Получение группы"><figcaption>Скриншот 08. GET {{base_url}}/groups/{{item_id}} — 200 OK</figcaption></figure>
+<figure><img src="screens/11-delete-204.png" alt="Удаление группы"><figcaption>Скриншот 11. DELETE {{base_url}}/groups/{{item_id}} — 204 No Content, тело пустое</figcaption></figure>
+<figure><img src="screens/12-not-found-404.png" alt="Ответ 404 после удаления"><figcaption>Скриншот 12. GET удалённой группы — 404 в формате C</figcaption></figure>
+<hr>
+<h2>6. Журнал ошибок</h2>
+<h3>Ошибка 1. Неподходящая версия PHP при запуске Artisan</h3>
+<p><strong>Вывод терминала:</strong></p>
+<pre><code class="language-text">&gt; &amp; 'C:\OSPanel\modules\PHP-8.3\php.exe' artisan about
+Fatal error: Uncaught RuntimeException: Composer detected issues in your platform:
+Your Composer dependencies require a PHP version &quot;&gt;= 8.4.1&quot;. You are running 8.3.30.
+in C:\Users\каиржанова\Desktop\lpr-college15\vendor\composer\platform_check.php:22</code></pre>
+<p><strong>Причина:</strong> зависимости проекта (<code>laravel/framework</code> 13.48.0 и другие) требуют PHP 8.4.1 или новее, а Artisan был запущен через модуль OSPanel PHP 8.3.30. Composer при установке сгенерировал <code>vendor/composer/platform_check.php</code>, который прерывает выполнение на неподходящей версии PHP.</p>
+<p><strong>Решение:</strong> все команды Artisan и Composer выполняются через PHP 8.5 из OSPanel (<code>C:\OSPanel\modules\PHP-8.5\php.exe</code>): <code>php artisan about</code> показывает PHP 8.5.4 и Laravel 13.48.0; миграции, тесты и сервер на порту 8115 работают без ошибок.</p>
+<figure><img src="screens/20-error-php83.png" alt="Ошибка версии PHP 8.3"><figcaption>Скриншот 20. Ошибка platform_check.php при запуске Artisan через PHP 8.3.30</figcaption></figure>
+<h3>Ошибка 2. Ответ 404 после удаления приходил в отладочном формате Laravel, а не в формате C</h3>
+<p><strong>Вывод терминала (до добавления обработчиков исключений, часть 4):</strong></p>
+<pre><code class="language-json">GET /api/groups/28 -&gt; 404
+{
+    &quot;message&quot;: &quot;No query results for model [App\\Models\\StudyGroup] 28&quot;,
+    &quot;exception&quot;: &quot;Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException&quot;,
+    &quot;file&quot;: &quot;C:\\Users\\каиржанова\\Desktop\\lpr-college15\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Exceptions\\Handler.php&quot;,
+    &quot;line&quot;: 754,
+    &quot;trace&quot;: [ ... ]
+}</code></pre>
+<p><strong>Причина:</strong> обращение к удалённой группе приводит к <code>ModelNotFoundException</code>, Laravel преобразует его в <code>NotFoundHttpException</code>, но своего render-замыкания для <code>HttpException</code> ещё не было. При <code>APP_DEBUG=true</code> стандартный обработчик отдаёт подробный отладочный JSON с трассировкой вместо <code>{"code":404,"payload":null,"error":"Ресурс не найден",...}</code> — это нарушает требование единого формата ответа.</p>
+<p><strong>Решение:</strong> в <code>bootstrap/app.php</code> в <code>withExceptions()</code> добавлены замыкания для <code>ValidationException</code> (422 + <code>invalid</code>), <code>HttpException</code> (404, 405, 401, 403 и другие в формате C) и <code>AuthenticationException</code> (401) — только для запросов <code>api/*</code>, поэтому веб-страницы ЛПР № 19 продолжают работать как раньше. После исправления:</p>
+<pre><code class="language-json">GET /api/groups/33 -&gt; 404
+{&quot;code&quot;:404,&quot;payload&quot;:null,&quot;error&quot;:&quot;Ресурс не найден&quot;,&quot;timestamp&quot;:&quot;2026-12-21T07:29:55+00:00&quot;,&quot;sign&quot;:&quot;kairzhanov/K7-ROSA&quot;}</code></pre>
+<figure><img src="screens/21-error-debug-404.png" alt="Отладочный ответ 404 до исправления"><figcaption>Скриншот 21. Вывод до исправления (фрагмент): отладочный JSON Laravel с trace вместо формата C</figcaption></figure>
+<hr>
+<h2>7. Задания повышенного уровня</h2>
+<p>В рамках выполнения обязательной части задания повышенного уровня (⭐: эндпоинт статистики <code>/api/groups-stats</code> с агрегатом <code>sum</code>, middleware <code>LogApiRequest</code> с журналом запросов и заголовком <code>X-Student</code>, аутентификация Sanctum с <code>POST /api/login</code> и защитой изменяющих маршрутов) не выполнялись. Пакет <code>laravel/sanctum</code> установлен командой <code>php artisan install:api</code>, но маршруты и контроллеры ⭐-заданий не реализованы.</p>
+<hr>
+<h2>8. Ответы на контрольные вопросы</h2>
+<p><strong>1. Какие принципы REST нарушает адрес <code>GET /api/deleteAlbum?id=5</code>?</strong></p>
+<ul>
+<li>Действие (<code>deleteAlbum</code>) вынесено в URL вместо HTTP-метода: по REST удаление — это <code>DELETE /api/albums/5</code>.</li>
+<li>Используется <code>GET</code> для изменения состояния: GET должен быть безопасным (safe) и идемпотентным, не менять данные; иначе кэши, прокси, поисковые роботы и повторные запросы могут неожиданно удалять записи.</li>
+<li>Ресурс задан не через путь (<code>/albums/5</code>), а через query-параметр <code>id</code>, что ломает единообразие адресации ресурсов.</li>
+<li>Нарушается единообразие интерфейса: для CRUD должны использоваться стандартные методы <code>GET/POST/PUT/PATCH/DELETE</code> над одним и тем же URI коллекции или элемента, а не отдельные «глагольные» адреса.</li>
+</ul>
+<p><strong>2. Чем отличаются коды 401 и 403? 404 и 405? Приведите примеры запросов к моему API.</strong></p>
+<ul>
+<li><code>401 Unauthorized</code> — клиент не аутентифицирован: не передан или неверен токен/учётные данные. Пример: <code>POST /api/groups</code> без заголовка <code>Authorization: Bearer ...</code> при включённой защите Sanctum; в <code>bootstrap/app.php</code> для <code>AuthenticationException</code> предусмотрен ответ <code>{"code":401,"payload":null,"error":"Ошибка аутентификации",...}</code>.</li>
+<li><code>403 Forbidden</code> — клиент аутентифицирован, но у него нет прав на действие (роль, права доступа). Пример: авторизованный пользователь без прав администратора пытается выполнить <code>DELETE /api/groups/1</code>; обработчик <code>HttpException</code> вернёт <code>code: 403</code> и сообщение «Доступ запрещён».</li>
+<li><code>404 Not Found</code> — ресурс или маршрут не существует. Пример: <code>GET /api/groups/33</code> после удаления группы → <code>404</code>, <code>error: "Ресурс не найден"</code> (скриншот 12).</li>
+<li><code>405 Method Not Allowed</code> — адрес существует, но метод для него не поддерживается. Пример: <code>PATCH /api/groups</code> без id → <code>405</code>, <code>error: "Метод не поддерживается для этого адреса"</code>; для <code>/api/groups</code> доступны только GET/HEAD/POST (скриншот 13).</li>
+</ul>
+<p><strong>3. Зачем при создании возвращать 201 и заголовок Location?</strong></p>
+<p><code>201 Created</code> точно сообщает клиенту, что запрос успешен и создан новый ресурс (в отличие от <code>200</code>, который не говорит о создании). <code>Location</code> содержит абсолютный URI созданной записи (<code>http://127.0.0.1:8115/api/groups/33</code>, скриншот 06), поэтому клиенту не нужно угадывать адрес или парсить тело — он сразу может выполнить <code>GET</code> по этому адресу. Это стандартное поведение HTTP/REST, полезное для клиентов и кэшей.</p>
+<p><strong>4. Чем API Resource лучше, чем <code>return Album::all();</code>?</strong></p>
+<p>Resource явно перечисляет поля, попадающие в API (контракт), не отдаёт лишние и служебные колонки БД и не ломается при изменении схемы. Он позволяет менять имена полей, приводить типы (<code>course</code> → int, <code>is_budget</code> → <code>"yes"/"no"</code>, даты → ISO 8601), вкладывать связанные сущности (<code>specialty</code> только если загружена через <code>whenLoaded</code>) и даёт единообразную структуру для всех записей. <code>Model::all()</code> сериализует все атрибуты «как есть»: сырые типы, <code>0/1</code> вместо <code>yes/no</code>, <code>specialty_id</code> без объекта родителя и т. п.</p>
+<p><strong>5. Как работает <code>sometimes</code> и почему один Form Request подходит и для PUT, и для PATCH?</strong></p>
+<p><code>sometimes</code> означает: правило применяется только если поле присутствует во входных данных; если поля нет — валидатор его пропускает (и в <code>validated()</code> его не будет). В <code>StudyGroupApiRequest</code> <code>$required = $this-&gt;isMethod('PATCH') ? 'sometimes' : 'required'</code>. Для <code>PATCH</code> все обязательные поля становятся <code>sometimes</code>: можно прислать одно поле — проверятся и обновятся только присланные. Для <code>PUT</code> и <code>POST</code> используется <code>required</code>: требуется полный набор полей, иначе 422. Поэтому один класс запроса обслуживает и PUT, и PATCH, и POST.</p>
+<p><strong>6. Что такое идемпотентность? Какие из ваших запросов идемпотентны?</strong></p>
+<p>Идемпотентность — свойство операции: повторное выполнение одного и того же запроса даёт тот же результат на сервере, что и однократное. <code>GET /api/groups</code>, <code>GET /api/groups/{id}</code>, <code>GET /api/ping</code> — безопасные и идемпотентные (данные не меняют). <code>PUT /api/groups/{id}</code> идемпотентен: повторная отправка того же полного тела приводит к тому же состоянию группы. <code>DELETE /api/groups/{id}</code> идемпотентен по смыслу HTTP: состояние сервера после одного и повторного удаления одинаково (запись удалена); хотя повторный запрос вернёт <code>404</code> вместо <code>204</code>, состояние ресурса не меняется. <code>PATCH /api/groups/{id}</code> в моём API задаёт абсолютные значения полей, поэтому повтор с тем же телом на практике тоже идемпотентен, но по спецификации HTTP метод PATCH не обязан быть идемпотентным (например, операция «увеличить на 1»). <code>POST /api/groups</code> не идемпотентен: каждый успешный вызов создаёт новую группу (повтор с тем же кодом вернёт 422 из-за unique, но без ограничения создавались бы дубли).</p>
+<p><strong>7. Зачем маршрутам API префикс имён <code>name('api.')</code>? Что сломается без него?</strong></p>
+<p>API-маршруты получают имена <code>api.groups.index</code>, <code>api.groups.store</code>, <code>api.groups.show</code>, <code>api.groups.update</code>, <code>api.groups.destroy</code> и не пересекаются с веб-маршрутами ЛПР № 19 <code>groups.index</code>, <code>groups.create</code>, <code>groups.store</code>, <code>groups.edit</code>, <code>groups.update</code>, <code>groups.destroy</code>. Без префикса имена <code>groups.index</code>, <code>groups.store</code> и другие совпали бы: в Laravel при совпадении имён побеждает последний зарегистрированный маршрут. Тогда <code>redirect()-&gt;route('groups.index')</code> из веб-контроллера мог бы вести на API-адрес <code>/api/groups</code> (или наоборот), а <code>route('api.groups.show', $group)</code> для заголовка <code>Location</code> — на веб-маршрут или другой URL. Генерация ссылок по именам и <code>php artisan route:cache</code> стали бы неоднозначными.</p>
+<hr>
+<h2>9. Листинги файлов</h2>
+<h3><code>.env</code> (фрагмент настроек)</h3>
+<pre><code class="language-env">APP_NAME=&quot;LPR kairzhanov&quot;
+APP_URL=http://127.0.0.1:8115
+APP_LOCALE=ru
+
+DB_CONNECTION=mysql
+DB_HOST=mysql-8.4
+DB_PORT=3306
+DB_DATABASE=lpr_kairzhanov
+DB_USERNAME=root
+DB_PASSWORD=
+
+LAB_STUDENT=&quot;Каиржанов Адиль&quot;
+LAB_SLUG=kairzhanov
+LAB_GROUP=&quot;П-24-67Б&quot;
+LAB_N=15
+LAB_CODE=K7-ROSA</code></pre>
+<h3><code>config/lab.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+return [
+    'student' =&gt; env('LAB_STUDENT', 'Не указан'),
+    'slug' =&gt; env('LAB_SLUG', 'unknown'),
+    'group' =&gt; env('LAB_GROUP', ''),
+    'number' =&gt; (int) env('LAB_N', 0),
+    'code' =&gt; env('LAB_CODE', '—'),
+];</code></pre>
+<h3><code>routes/api.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+use App\Http\Controllers\Api\StudyGroupController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/ping', fn () =&gt; response()-&gt;json([
+    'message' =&gt; 'pong',
+    'time' =&gt; now()-&gt;toIso8601String(),
+    'student' =&gt; config('lab.slug'),
+]));
+
+Route::name('api.')-&gt;group(function () {
+    Route::apiResource('groups', StudyGroupController::class);
+});</code></pre>
+<h3><code>bootstrap/app.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+use App\Support\ApiFormat;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+
+return Application::configure(basePath: dirname(__DIR__))
+    -&gt;withRouting(
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    -&gt;withMiddleware(function (Middleware $middleware): void {
+        //
+    })
+    -&gt;withExceptions(function (Exceptions $exceptions): void {
+        $exceptions-&gt;shouldRenderJsonWhen(
+            fn (Request $request) =&gt; $request-&gt;is('api/*') || $request-&gt;expectsJson(),
+        );
+
+        $exceptions-&gt;render(function (ValidationException $e, Request $request) {
+            if ($request-&gt;is('api/*')) {
+                return ApiFormat::error('Ошибка валидации данных', 422, $e-&gt;errors());
+            }
+        });
+
+        $exceptions-&gt;render(function (HttpException $e, Request $request) {
+            if ($request-&gt;is('api/*')) {
+                $message = match ($e-&gt;getStatusCode()) {
+                    401 =&gt; 'Ошибка аутентификации',
+                    403 =&gt; 'Доступ запрещён',
+                    404 =&gt; 'Ресурс не найден',
+                    405 =&gt; 'Метод не поддерживается для этого адреса',
+                    default =&gt; $e-&gt;getMessage() ?: 'Ошибка HTTP',
+                };
+
+                return ApiFormat::error($message, $e-&gt;getStatusCode());
+            }
+        });
+
+        $exceptions-&gt;render(function (AuthenticationException $e, Request $request) {
+            if ($request-&gt;is('api/*')) {
+                return ApiFormat::error('Ошибка аутентификации', 401);
+            }
+        });
+    })-&gt;create();</code></pre>
+<h3><code>app/Support/ApiFormat.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace App\Support;
+
+use Illuminate\Http\JsonResponse;
+
+class ApiFormat
+{
+    public static function success(mixed $data, int $status = 200, array $extra = []): JsonResponse
+    {
+        return response()-&gt;json([
+            'code' =&gt; $status,
+            'payload' =&gt; $data,
+            'timestamp' =&gt; now()-&gt;toIso8601String(),
+            'sign' =&gt; config('lab.slug').'/'.config('lab.code'),
+            ...$extra,
+        ], $status, [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    public static function error(string $message, int $status, array $fields = []): JsonResponse
+    {
+        $body = [
+            'code' =&gt; $status,
+            'payload' =&gt; null,
+            'error' =&gt; $message,
+        ];
+
+        if ($status === 422) {
+            $body['invalid'] = $fields;
+        }
+
+        $body['timestamp'] = now()-&gt;toIso8601String();
+        $body['sign'] = config('lab.slug').'/'.config('lab.code');
+
+        return response()-&gt;json($body, $status, [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+}</code></pre>
+<h3><code>app/Http/Resources/StudyGroupResource.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class StudyGroupResource extends JsonResource
+{
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' =&gt; $this-&gt;id,
+            'code' =&gt; $this-&gt;code,
+            'description' =&gt; $this-&gt;description,
+            'course' =&gt; (int) $this-&gt;course,
+            'students_count' =&gt; (int) $this-&gt;students_count,
+            'start_year' =&gt; (int) $this-&gt;start_year,
+            'is_budget' =&gt; $this-&gt;is_budget ? 'yes' : 'no',
+            'specialty' =&gt; [
+                'id' =&gt; $this-&gt;specialty_id,
+                'code' =&gt; $this-&gt;whenLoaded('specialty', fn () =&gt; $this-&gt;specialty-&gt;code),
+                'name' =&gt; $this-&gt;whenLoaded('specialty', fn () =&gt; $this-&gt;specialty-&gt;name),
+            ],
+            'created_at' =&gt; $this-&gt;created_at?-&gt;toIso8601String(),
+        ];
+    }
+}</code></pre>
+<h3><code>app/Http/Controllers/Api/StudyGroupController.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\StudyGroupApiRequest;
+use App\Http\Resources\StudyGroupResource;
+use App\Models\StudyGroup;
+use App\Support\ApiFormat;
+use Illuminate\Http\Request;
+
+class StudyGroupController extends Controller
+{
+    public function index(Request $request)
+    {
+        $request-&gt;validate([
+            'sort' =&gt; ['sometimes', 'in:code,-code,course,-course,students_count,-students_count,start_year,-start_year'],
+            'per_page' =&gt; ['sometimes', 'integer', 'between:1,50'],
+        ]);
+
+        $query = StudyGroup::with('specialty');
+
+        if ($request-&gt;filled('q')) {
+            $query-&gt;where('code', 'like', '%'.$request-&gt;query('q').'%');
+        }
+
+        $sort = $request-&gt;query('sort');
+        $sort
+            ? $query-&gt;orderBy(ltrim($sort, '-'), str_starts_with($sort, '-') ? 'desc' : 'asc')
+            : $query-&gt;orderBy('code');
+
+        $groups = $query-&gt;paginate($request-&gt;integer('per_page', 6));
+
+        return ApiFormat::success(StudyGroupResource::collection($groups), 200, [
+            'page' =&gt; [
+                'number' =&gt; $groups-&gt;currentPage(),
+                'size' =&gt; $groups-&gt;perPage(),
+                'total_items' =&gt; $groups-&gt;total(),
+                'total_pages' =&gt; $groups-&gt;lastPage(),
+            ],
+        ]);
+    }
+
+    public function store(StudyGroupApiRequest $request)
+    {
+        $group = StudyGroup::create($request-&gt;validated())-&gt;load('specialty');
+
+        return ApiFormat::success(new StudyGroupResource($group), 201)
+            -&gt;header('Location', route('api.groups.show', $group));
+    }
+
+    public function show(StudyGroup $group)
+    {
+        return ApiFormat::success(new StudyGroupResource($group-&gt;load('specialty')));
+    }
+
+    public function update(StudyGroupApiRequest $request, StudyGroup $group)
+    {
+        $group-&gt;update($request-&gt;validated());
+
+        return ApiFormat::success(new StudyGroupResource($group-&gt;load('specialty')));
+    }
+
+    public function destroy(StudyGroup $group)
+    {
+        $group-&gt;delete();
+
+        return response()-&gt;noContent();
+    }
+}</code></pre>
+<h3><code>app/Http/Requests/Api/StudyGroupApiRequest.php</code></h3>
+<pre><code class="language-php">&lt;?php
+
+namespace App\Http\Requests\Api;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StudyGroupApiRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        $groupId = $this-&gt;route('group')?-&gt;id;
+        $required = $this-&gt;isMethod('PATCH') ? 'sometimes' : 'required';
+
+        return [
+            'specialty_id' =&gt; [$required, 'integer', 'exists:specialties,id'],
+            'code' =&gt; [
+                $required,
+                'string',
+                'min:2',
+                'max:145',
+                'regex:/^[А-ЯЁ]{1,2}-\d{2}-\d{2}[А-ЯЁ]$/u',
+                Rule::unique('study_groups', 'code')-&gt;ignore($groupId),
+            ],
+            'description' =&gt; ['nullable', 'string', 'max:2000'],
+            'course' =&gt; [$required, 'integer', 'between:1,4'],
+            'students_count' =&gt; [$required, 'integer', 'between:5,40'],
+            'start_year' =&gt; [$required, 'integer', 'between:2000,'.date('Y')],
+            'is_budget' =&gt; ['sometimes', 'boolean'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'required' =&gt; 'Поле «:attribute» обязательно.',
+            'string' =&gt; 'Поле «:attribute» должно быть строкой.',
+            'integer' =&gt; 'Поле «:attribute» должно быть целым числом.',
+            'boolean' =&gt; 'Поле «:attribute» должно быть логическим значением.',
+            'code.min' =&gt; 'Код группы — не менее :min символов.',
+            'code.max' =&gt; 'Код группы — не более :max символов.',
+            'code.unique' =&gt; 'Группа с таким кодом уже существует.',
+            'code.regex' =&gt; 'Код группы должен быть в формате П-24-67Б.',
+            'between' =&gt; 'Поле «:attribute» — от :min до :max.',
+            'exists' =&gt; 'Выбранное значение поля «:attribute» не найдено.',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'specialty_id' =&gt; 'Специальность',
+            'code' =&gt; 'Код группы',
+            'description' =&gt; 'Описание',
+            'course' =&gt; 'Курс',
+            'students_count' =&gt; 'Количество студентов',
+            'start_year' =&gt; 'Год начала обучения',
+            'is_budget' =&gt; 'Бюджет',
+        ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this-&gt;has('is_budget') &amp;&amp; is_string($this-&gt;input('is_budget'))) {
+            $this-&gt;merge([
+                'is_budget' =&gt; match (mb_strtolower($this-&gt;input('is_budget'))) {
+                    'yes' =&gt; true,
+                    'no' =&gt; false,
+                    default =&gt; $this-&gt;input('is_budget'),
+                },
+            ]);
+        }
+    }
+}</code></pre>
+<hr>
+<h2>10. Git и файлы отчёта</h2>
+<p>Коммиты ЛПР № 20 (каждый пункт — отдельный коммит, автор — Каиржанов Адиль):</p>
+<ul>
+<li><code>953e71e</code> — ЛПР20 п.1: подключение API, Sanctum и ping;</li>
+<li><code>768ae3a</code> — ЛПР20 п.2: формат ответа C и ресурс StudyGroupResource;</li>
+<li><code>555111f</code> — ЛПР20 п.3: API-контроллер, Form Request и маршруты групп;</li>
+<li><code>4c12f28</code> — ЛПР20 п.4: ошибки API в формате C;</li>
+<li><code>b88b686</code> — ЛПР20 п.5: коллекция и окружение Postman;</li>
+<li><code>e2e618f</code> — ЛПР20: отчёт.</li>
+</ul>
+<p>История коммитов: <code>git-log-lpr20.txt</code> (в папке отчёта и в корне проекта). Файлы Postman: <code>postman/LPR20_Kairzhanov.postman_collection.json</code> и <code>postman/LPR20_kairzhanov.postman_environment.json</code> (в папке отчёта — копия в <code>postman/</code>). Скриншоты: папка <code>screens/</code> (21 файл, 01–21).</p>
+</body>
+</html>
