@@ -20,7 +20,7 @@ class StudyGroupFactory extends Factory
             'code' => sprintf(
                 'П-%02d-%02d%s',
                 $startYear % 100,
-                fake()->unique()->numberBetween(10, 99),
+                fake()->unique()->numberBetween(10, 59),
                 fake()->randomElement(['А', 'Б', 'В'])
             ),
             'description' => fake()->optional()->sentence(6),

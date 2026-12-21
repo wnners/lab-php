@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
                 'code' => 'П-24-68Б',
                 'description' => 'Группа разработчиков программного обеспечения.',
                 'course' => 3,
-                'students_count' => 24,
+                'students_count' => 11,
                 'start_year' => 2024,
                 'is_budget' => true,
             ],
@@ -38,8 +38,24 @@ class DatabaseSeeder extends Seeder
                 'code' => 'П-24-66Б',
                 'description' => 'Группа разработчиков программного обеспечения.',
                 'course' => 3,
-                'students_count' => 22,
+                'students_count' => 10,
                 'start_year' => 2024,
+                'is_budget' => false,
+            ],
+            [
+                'code' => 'П-25-65Б',
+                'description' => 'Группа разработчиков программного обеспечения.',
+                'course' => 2,
+                'students_count' => 12,
+                'start_year' => 2025,
+                'is_budget' => true,
+            ],
+            [
+                'code' => 'П-23-69Б',
+                'description' => 'Группа разработчиков программного обеспечения.',
+                'course' => 4,
+                'students_count' => 9,
+                'start_year' => 2023,
                 'is_budget' => false,
             ],
         ];
@@ -50,7 +66,7 @@ class DatabaseSeeder extends Seeder
             $fixedGroups->push(StudyGroup::factory()->create([...$group, 'specialty_id' => $developer->id]));
         }
 
-        $groups = StudyGroup::factory()->count(24)->recycle($specialties)->create()->concat($fixedGroups);
+        $groups = StudyGroup::factory()->count(22)->recycle($specialties)->create()->concat($fixedGroups);
         $disciplines = Discipline::factory()->count(12)->create();
 
         foreach ($groups as $group) {
