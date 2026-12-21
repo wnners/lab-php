@@ -5,5 +5,5 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/groups');
 Route::resource('groups', StudyGroupController::class)
-    ->except(['show', 'destroy'])
+    ->except(['show'])
     ->parameters(['groups' => 'studyGroup']);

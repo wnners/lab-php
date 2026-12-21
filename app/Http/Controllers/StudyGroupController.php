@@ -56,4 +56,11 @@ class StudyGroupController extends Controller
 
         return redirect()->route('groups.index')->with('status', 'Изменения сохранены.');
     }
+
+    public function destroy(StudyGroup $studyGroup)
+    {
+        $studyGroup->delete();
+
+        return redirect()->route('groups.index')->with('status', "Удалено: {$studyGroup->code}");
+    }
 }

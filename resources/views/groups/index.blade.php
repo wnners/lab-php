@@ -44,6 +44,12 @@
             </td>
             <td class="text-end">
                 <a href="{{ route('groups.edit', $group) }}" class="btn btn-sm btn-outline-primary">Изменить</a>
+                <form method="POST" action="{{ route('groups.destroy', $group) }}" class="d-inline"
+                      onsubmit="return confirm('Удалить группу {{ $group->code }}?')">
+                    @csrf
+                    @method('DELETE')
+                    <button class="btn btn-sm btn-outline-danger">Удалить</button>
+                </form>
             </td>
         </tr>
     @empty
