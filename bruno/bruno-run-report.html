@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Would use latest version, you'd better specify a version -->
+    <script src="https://unpkg.com/naive-ui"></script>
+
+    <title>Bruno</title>
+    <style>
+      .error > .status {
+        color: red;
+      }
+      .success > .status {
+        color: green;
+      }
+
+      .n-collapse-item.success > .n-collapse-item__header {
+        background-color: rgba(237, 247, 242, 1);
+      }
+      .n-collapse-item.error > .n-collapse-item__header {
+        background-color: rgba(251, 238, 241, 1);
+      }
+      .skipped > .status {
+        color: orange;
+      }
+
+      .min-width-150 {
+        min-width: 150px;
+      }
+
+      /* Metadata card styling - minimal custom styles */
+      .metadata-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      .metadata-item {
+        text-align: center;
+        padding: 6px 8px;
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .metadata-label {
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+        opacity: 0.7;
+      }
+
+      .metadata-value {
+        font-size: 0.8rem;
+        font-weight: normal;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <n-config-provider :theme="theme">
+        <n-layout embedded position="absolute" content-style="padding: 24px;">
+          <n-card>
+            <n-flex>
+              <n-page-header title="Bruno run dashboard">
+                <template #avatar>
+                  <n-avatar size="large" style="background-color: transparent">
+                    <svg id="emoji" width="34" viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+                      <g id="color">
+                        <path
+                          fill="#F4AA41"
+                          stroke="none"
+                          d="M23.5,14.5855l-4.5,1.75l-7.25,8.5l-4.5,10.75l2,5.25c1.2554,3.7911,3.5231,7.1832,7.25,10l2.5-3.3333 c0,0,3.8218,7.7098,10.7384,8.9598c0,0,10.2616,1.936,15.5949-0.8765c3.4203-1.8037,4.4167-4.4167,4.4167-4.4167l3.4167-3.4167 l1.5833,2.3333l2.0833-0.0833l5.4167-7.25L64,37.3355l-0.1667-4.5l-2.3333-5.5l-4.8333-7.4167c0,0-2.6667-4.9167-8.1667-3.9167 c0,0-6.5-4.8333-11.8333-4.0833S32.0833,10.6688,23.5,14.5855z"
+                        ></path>
+                        <polygon
+                          fill="#EA5A47"
+                          stroke="none"
+                          points="36,47.2521 32.9167,49.6688 30.4167,49.6688 30.3333,53.5021 31.0833,57.0021 32.1667,58.9188 35,60.4188 39.5833,59.8355 41.1667,58.0855 42.1667,53.8355 41.9167,49.8355 39.9167,50.0855"
+                        ></polygon>
+                        <polygon
+                          fill="#3F3F3F"
+                          stroke="none"
+                          points="32.5,36.9188 30.9167,40.6688 33.0833,41.9188 34.3333,42.4188 38.6667,42.5855 41.5833,40.3355 39.8333,37.0855"
+                        ></polygon>
+                      </g>
+                      <g id="hair"></g>
+                      <g id="skin"></g>
+                      <g id="skin-shadow"></g>
+                      <g id="line">
+                        <path
+                          fill="#000000"
+                          stroke="none"
+                          d="M29.5059,30.1088c0,0-1.8051,1.2424-2.7484,0.6679c-0.9434-0.5745-1.2424-1.8051-0.6679-2.7484 s1.805-1.2424,2.7484-0.6679S29.5059,30.1088,29.5059,30.1088z"
+                        ></path>
+                        <path
+                          fill="none"
+                          stroke="#000000"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-miterlimit="10"
+                          stroke-width="2"
+                          d="M33.1089,37.006h6.1457c0.4011,0,0.7634,0.2397,0.9203,0.6089l1.1579,2.7245l-2.1792,1.1456 c-0.6156,0.3236-1.3654-0.0645-1.4567-0.754"
+                        ></path>
+                        <path
+                          fill="none"
+                          stroke="#000000"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-miterlimit="10"
+                          stroke-width="2"
+                          d="M34.7606,40.763c-0.1132,0.6268-0.7757,0.9895-1.3647,0.7471l-2.3132-0.952l1.0899-2.9035 c0.1465-0.3901,0.5195-0.6486,0.9362-0.6486"
+                        ></path>
+                        <path
+                          fill="none"
+                          stroke="#000000"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-miterlimit="10"
+                          stroke-width="2"
+                          d="M30.4364,50.0268c0,0-0.7187,8.7934,3.0072,9.9375c2.6459,0.8125,5.1497,0.5324,6.0625-0.25 c0.875-0.75,2.6323-4.4741,1.8267-9.6875"
+                        ></path>
+                        <path
+                          fill="#000000"
+                          stroke="none"
+                          d="M44.2636,30.1088c0,0,1.805,1.2424,2.7484,0.6679c0.9434-0.5745,1.2424-1.8051,0.6679-2.7484 c-0.5745-0.9434-1.805-1.2424-2.7484-0.6679C43.9881,27.9349,44.2636,30.1088,44.2636,30.1088z"
+                        ></path>
+                        <path
+                          fill="none"
+                          stroke="#000000"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-miterlimit="10"
+                          stroke-width="2"
+                          d="M25.6245,42.8393c-0.475,3.6024,2.2343,5.7505,4.2847,6.8414c1.1968,0.6367,2.6508,0.5182,3.7176-0.3181l2.581-2.0233l2.581,2.0233 c1.0669,0.8363,2.5209,0.9548,3.7176,0.3181c2.0504-1.0909,4.7597-3.239,4.2847-6.8414"
+                        ></path>
+                        <path
+                          fill="none"
+                          stroke="#000000"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-miterlimit="10"
+                          stroke-width="2"
+                          d="M19.9509,28.3572c-2.3166,5.1597-0.5084,13.0249,0.119,15.3759c0.122,0.4571,0.0755,0.9355-0.1271,1.3631l-1.9874,4.1937 c-0.623,1.3146-2.3934,1.5533-3.331,0.4409c-3.1921-3.7871-8.5584-11.3899-6.5486-16.686 c7.0625-18.6104,15.8677-18.1429,15.8677-18.1429c2.8453-1.9336,13.1042-6.9375,24.8125,0.875c0,0,8.6323-1.7175,14.9375,16.9375 c1.8036,5.3362-3.4297,12.8668-6.5506,16.6442c-0.9312,1.127-2.7162,0.8939-3.3423-0.4272l-1.9741-4.1656 c-0.2026-0.4275-0.2491-0.906-0.1271-1.3631c0.6275-2.3509,2.4356-10.2161,0.119-15.3759"
+                        ></path>
+                        <path
+                          fill="none"
+                          stroke="#000000"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-miterlimit="10"
+                          stroke-width="2"
+                          d="M52.6309,46.4628c0,0-3.0781,6.7216-7.8049,8.2712"
+                        ></path>
+                        <path
+                          fill="none"
+                          stroke="#000000"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-miterlimit="10"
+                          stroke-width="2"
+                          d="M19.437,46.969c0,0,3.0781,6.0823,7.8049,7.632"
+                        ></path>
+                        <line
+                          x1="36.2078"
+                          x2="36.2078"
+                          y1="47.3393"
+                          y2="44.3093"
+                          fill="none"
+                          stroke="#000000"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-miterlimit="10"
+                          stroke-width="2"
+                        ></line>
+                      </g>
+                    </svg>
+                  </n-avatar>
+                </template>
+                <template #extra>
+                  <n-flex justify="end">
+                    <n-switch v-model:value="darkMode" :rail-style="darkModeRailStyle">
+                      <template #checked> Dark </template>
+                      <template #unchecked> Light </template>
+                    </n-switch>
+                  </n-flex>
+                </template>
+              </n-page-header>
+              <n-tabs type="segment" animated v-model:value="currentTab">
+                <n-tab-pane name="summary" tab="Summary">
+                  <n-flex justify="center" vertical>
+                    <!-- Run Information Card using Naive UI components -->
+                    <n-card title="Run Information" size="small">
+                      <div class="metadata-grid">
+                        <n-card class="metadata-item" size="small">
+                          <div class="metadata-label">Date & Time</div>
+                          <div class="metadata-value">{{ runCompletionTime }}</div>
+                        </n-card>
+                        <n-card class="metadata-item" size="small">
+                          <div class="metadata-label">Version</div>
+                          <div class="metadata-value">{{ brunoVersion }}</div>
+                        </n-card>
+                        <n-card class="metadata-item" size="small">
+                          <div class="metadata-label">Environment</div>
+                          <div class="metadata-value">{{ environment }}</div>
+                        </n-card>
+                        <n-card class="metadata-item" size="small">
+                          <div class="metadata-label">Total run duration</div>
+                          <div class="metadata-value">{{ totalDuration }}</div>
+                        </n-card>
+                        <n-card class="metadata-item" size="small">
+                          <div class="metadata-label">Total data received</div>
+                          <div class="metadata-value">{{ totalDataReceived }}</div>
+                        </n-card>
+                        <n-card class="metadata-item" size="small">
+                          <div class="metadata-label">Average response time</div>
+                          <div class="metadata-value">{{ averageResponseTime }}</div>
+                        </n-card>
+                      </div>
+                    </n-card>
+                    <x-summary v-for="(result, index) in res" :res="result" :key="index"></x-summary>
+                  </n-flex>
+                </n-tab-pane>
+                <n-tab-pane name="requests" tab="Requests">
+                  <n-flex justify="center" vertical>
+                    <x-requests v-for="(result, index) in res" :res="result" :key="index"></x-requests>
+                  </n-flex>
+                </n-tab-pane>
+              </n-tabs>
+            </n-flex>
+          </n-card>
+        </n-layout>
+      </n-config-provider>
+    </div>
+    <script type="text/x-template" id="summary-component">
+      <n-flex vertical style="margin-bottom: 50px;">
+        <n-card>
+          <template #header>
+            <span style="font-size: 24px;">{{ iterationTitle }}</span>
+          </template>
+          <n-flex justify="center">
+            <n-flex justify="center">
+              <n-alert type="success">
+                <n-statistic
+                  label="Total requests"
+                  :value="summaryTotalRequests"
+                >
+                </n-statistic>
+              </n-alert>
+              <n-alert :type="summaryErrors ? 'error' : 'success'">
+                <n-statistic label="Total errors" :value="summaryErrors">
+                </n-statistic>
+              </n-alert>
+              <n-alert type="success">
+                <n-statistic
+                  label="Total Controls"
+                  :value="summaryTotalControls"
+                >
+                </n-statistic>
+              </n-alert>
+              <n-alert :type="summaryFailedControls ? 'error' : 'success'">
+                <n-statistic
+                  label="Total Failed Controls"
+                  :value="summaryFailedControls"
+                >
+                </n-statistic>
+              </n-alert>
+              <n-alert type="warning" v-if="summarySkippedRequests">
+                <n-statistic label="Skipped requests" :value="summarySkippedRequests">
+                </n-statistic>
+              </n-alert>
+            </n-flex>
+          </n-flex>
+        </n-card>
+        <n-data-table :columns="summaryColumns" :data="summaryData" />
+      </n-flex>
+    </script>
+    <script type="text/x-template" id="requests-component">
+      <n-card>
+        <template #header>
+          <span style="font-size: 24px;">{{ iterationTitle }}</span>
+        </template>
+        <n-flex vertical style="margin-bottom: 50px">
+          <n-switch
+            v-model:value="onlyFailed"
+            :rail-style="railStyle"
+          >
+            <template #checked> Only Failed </template>
+            <template #unchecked> Show All </template>
+          </n-switch>
+
+          <n-collapse>
+            <x-result v-for="result in results" :result="result.value" :index="result.index" :key="result.index"></x-result>
+          </n-collapse>
+        </n-flex>
+      </n-card>
+    </script>
+    <script type="text/x-template" id="result-component">
+      <n-collapse-item
+        :name="resultTitle"
+        arrow-placement="right"
+      >
+        <template #header>
+          <n-alert
+            :type="getAlertType"
+            :bordered="false"
+          >
+            <template #header>
+              {{result.path}} - {{resultSummary}} {{hasError && result.response.status !== 'skipped' ? " - (request failed)" : "" }}
+            </template>
+          </n-alert>
+        </template>
+        <n-flex vertical>
+          <n-grid x-gap="12" :cols="2">
+            <n-gi>
+              <n-card title="REQUEST INFORMATION">
+                <n-list>
+                  <n-list-item>
+                    <n-thing
+                      title="File"
+                      :description="result.path"
+                    />
+                  </n-list-item>
+                  <n-list-item>
+                    <n-thing
+                      title="Request Method"
+                      :description="result.request.method"
+                    />
+                  </n-list-item>
+                  <n-list-item>
+                    <n-thing
+                      title="Request URL"
+                      :description="result.request.url"
+                    />
+                  </n-list-item>
+                </n-list>
+              </n-card>
+            </n-gi>
+            <n-gi>
+              <n-card title="RESPONSE INFORMATION">
+                <n-list>
+                  <n-list-item>
+                    <n-thing
+                      title="Response Code"
+                      :description="responseCode"
+                    />
+                  </n-list-item>
+                  <n-list-item>
+                    <n-thing
+                      title="Response time"
+                      :description="result.response.responseTime + ' ms'"
+                    />
+                  </n-list-item>
+                  <n-list-item>
+                    <n-thing
+                      title="Test duration"
+                      :description="testDuration"
+                    />
+                  </n-list-item>
+                </n-list>
+              </n-card>
+            </n-gi>
+          </n-grid>
+          <n-alert v-if="hasError || (result.response.status === 'skipped' && result.error)" title="Error" type="error">
+            {{result.error}}
+          </n-alert>
+          <n-card title="REQUEST HEADERS">
+            <n-data-table
+              :columns="headerColumns"
+              :data="headerDataRequest"
+            />
+          </n-card>
+          <n-card
+            v-if="result.request.data"
+            title="REQUEST BODY"
+          >
+          <iframe
+            v-if="result.request.isHtml"
+            :srcdoc="result.request.data"
+            style="width: 100%; height: 400px; border: none;"
+          ></iframe>
+
+          <pre v-else>{{ result.request.data }}</pre>
+          </n-card>
+          <n-card title="RESPONSE HEADERS">
+            <n-data-table
+              :columns="headerColumns"
+              :data="headerDataResponse"
+            />
+          </n-card>
+          <n-card
+            v-if="result.response.data"
+            title="RESPONSE BODY"
+          >
+          <iframe
+            v-if="result.response.isHtml"
+            :srcdoc="result.response.data"
+            style="width: 100%; height: 400px; border: none;"
+          ></iframe>
+
+          <pre v-else>{{ result.response.data }}</pre>          </n-card>
+          <n-card title="ASSERTIONS INFORMATION">
+            <n-data-table
+              :columns="assertionsColumns"
+              :data="result.assertionResults"
+              :row-class-name="assertionsRowClassName"
+            />
+          </n-card>
+          <n-card title="TESTS INFORMATION">
+            <n-data-table
+              :columns="testsColumns"
+              :data="result.testResults"
+              :row-class-name="testsRowClassName"
+            />
+          </n-card>
+        </n-flex>
+      </n-collapse-item>
+    </script>
+    <script>
+      const { createApp, ref, computed, onMounted } = Vue;
+
+      const getFilteredRequestResults = (e=[],n=!1)=>{const t=(Array.isArray(e)?e:[]).map(((e,n)=>({value:e,index:n})));return n?t.filter((({value:e})=>{var n,t;return"error"===(null==e?void 0:e.status)||!!(null===(n=null==e?void 0:e.testResults)||void 0===n?void 0:n.find((e=>"pass"!==e.status)))||!!(null===(t=null==e?void 0:e.assertionResults)||void 0===t?void 0:t.find((e=>"pass"!==e.status)))})):t};
+
+      function mergeTests(runnerResults) {
+        if (!Array.isArray(runnerResults)) return runnerResults; 
+
+        runnerResults.forEach(iteration => {
+          const { totalTests, passedTests, failedTests, totalPreRequestTests, passedPreRequestTests, failedPreRequestTests, totalPostResponseTests, passedPostResponseTests, failedPostResponseTests } = iteration.summary;
+          
+          // Merge summary test counts
+          iteration.summary.totalTests = totalTests + totalPreRequestTests + totalPostResponseTests;
+          iteration.summary.passedTests = passedTests + passedPreRequestTests + passedPostResponseTests;
+          iteration.summary.failedTests = failedTests + failedPreRequestTests + failedPostResponseTests;
+          
+          // Merge individual result test arrays
+          iteration.results.forEach(result => {
+            result.testResults = [
+              ...(result.preRequestTestResults || []),
+              ...(result.postResponseTestResults || []),
+              ...(result.testResults || [])
+            ];
+          }); 
+        });
+        
+        return runnerResults;
+      }
+
+      const App = {
+        setup() {
+          function decodeBase64(base64) {
+            const binary = atob(base64);
+            const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+            return new TextDecoder().decode(bytes);
+          }
+          const rawResults = JSON.parse(decodeBase64('eyJyZXN1bHRzIjpbeyJpdGVyYXRpb25JbmRleCI6MCwicmVzdWx0cyI6W3sidGVzdCI6eyJmaWxlbmFtZSI6IjAwIHBpbmcueW1sIn0sInJlcXVlc3QiOnsibWV0aG9kIjoiR0VUIiwidXJsIjoiaHR0cDovLzEyNy4wLjAuMTo4MTE1L2FwaS9waW5nIiwiaGVhZGVycyI6eyJBY2NlcHQiOiJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCJVc2VyLUFnZW50IjoiYnJ1bm8tcnVudGltZS80LjQuMCIsIkFjY2VwdC1FbmNvZGluZyI6Imd6aXAsIGNvbXByZXNzLCBkZWZsYXRlLCBiciIsIkhvc3QiOiIxMjcuMC4wLjE6ODExNSIsIkNvbm5lY3Rpb24iOiJrZWVwLWFsaXZlIiwiY29udGVudC10eXBlIjpudWxsfSwiaXNIdG1sIjpmYWxzZX0sInJlc3BvbnNlIjp7InN0YXR1cyI6MjAwLCJzdGF0dXNUZXh0IjoiT0siLCJoZWFkZXJzIjp7Imhvc3QiOiIxMjcuMC4wLjE6ODExNSIsImNvbm5lY3Rpb24iOiJjbG9zZSIsIngtcG93ZXJlZC1ieSI6IlBIUC84LjQuMTkiLCJjYWNoZS1jb250cm9sIjoibm8tY2FjaGUsIHByaXZhdGUiLCJkYXRlIjoiTW9uLCAyMSBEZWMgMjAyNiAwODowMjowNSBHTVQiLCJjb250ZW50LXR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwiYWNjZXNzLWNvbnRyb2wtYWxsb3ctb3JpZ2luIjoiKiJ9LCJkYXRhIjp7Im1lc3NhZ2UiOiJwb25nIiwidGltZSI6IjIwMjYtMTItMjFUMDg6MDI6MDUrMDA6MDAiLCJzdHVkZW50Ijoia2FpcnpoYW5vdiJ9LCJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xL2FwaS9waW5nIiwicmVzcG9uc2VUaW1lIjozMSwiZHVyYXRpb24iOjMxLCJzaXplIjo3NiwiaXNIdG1sIjpmYWxzZX0sImVycm9yIjpudWxsLCJzdGF0dXMiOiJwYXNzIiwiYXNzZXJ0aW9uUmVzdWx0cyI6W10sInRlc3RSZXN1bHRzIjpbXSwicHJlUmVxdWVzdFRlc3RSZXN1bHRzIjpbXSwicG9zdFJlc3BvbnNlVGVzdFJlc3VsdHMiOlt7ImRlc2NyaXB0aW9uIjoi0JrQvtC0IDIwMCIsInN0YXR1cyI6InBhc3MiLCJ1aWQiOiJRSVM4N24yN2NmUV9uRmtmS2Jwa1gifSx7ImRlc2NyaXB0aW9uIjoi0J7RgtCy0LXRgiBwb25nLCDRgdGC0YPQtNC10L3RgiBrYWlyemhhbm92Iiwic3RhdHVzIjoicGFzcyIsInVpZCI6Ik9HQWFGOUhDVWR2MjBJNlM5em1uVSJ9XSwic2hvdWxkU3RvcFJ1bm5lckV4ZWN1dGlvbiI6ZmFsc2UsInJ1bkR1cmF0aW9uIjowLjIxMjk1MTQsIm5hbWUiOiIwMCBQaW5nIiwic3VpdGVuYW1lIjoiQzpcXFVzZXJzXFzQutCw0LjRgNC20LDQvdC+0LLQsFxcRGVza3RvcFxcbHByLWNvbGxlZ2UxNVxcYnJ1bm9cXExQUjIwIGthaXJ6aGFub3ZcXDAwIHBpbmciLCJwYXRoIjoiMDAgcGluZy55bWwiLCJpdGVyYXRpb25JbmRleCI6MH0seyJ0ZXN0Ijp7ImZpbGVuYW1lIjoiMDEgZ3JvdXBzIGxpc3QgMjAwLnltbCJ9LCJyZXF1ZXN0Ijp7Im1ldGhvZCI6IkdFVCIsInVybCI6Imh0dHA6Ly8xMjcuMC4wLjE6ODExNS9hcGkvZ3JvdXBzP3Blcl9wYWdlPTImc29ydD0tY29kZSIsImhlYWRlcnMiOnsiQWNjZXB0IjoiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwiVXNlci1BZ2VudCI6ImJydW5vLXJ1bnRpbWUvNC40LjAiLCJBY2NlcHQtRW5jb2RpbmciOiJnemlwLCBjb21wcmVzcywgZGVmbGF0ZSwgYnIiLCJIb3N0IjoiMTI3LjAuMC4xOjgxMTUiLCJDb25uZWN0aW9uIjoia2VlcC1hbGl2ZSIsImNvbnRlbnQtdHlwZSI6bnVsbH0sImlzSHRtbCI6ZmFsc2V9LCJyZXNwb25zZSI6eyJzdGF0dXMiOjIwMCwic3RhdHVzVGV4dCI6Ik9LIiwiaGVhZGVycyI6eyJob3N0IjoiMTI3LjAuMC4xOjgxMTUiLCJjb25uZWN0aW9uIjoiY2xvc2UiLCJ4LXBvd2VyZWQtYnkiOiJQSFAvOC40LjE5IiwiY2FjaGUtY29udHJvbCI6Im5vLWNhY2hlLCBwcml2YXRlIiwiZGF0ZSI6Ik1vbiwgMjEgRGVjIDIwMjYgMDg6MDI6MDYgR01UIiwiY29udGVudC10eXBlIjoiYXBwbGljYXRpb24vanNvbiIsImFjY2Vzcy1jb250cm9sLWFsbG93LW9yaWdpbiI6IioifSwiZGF0YSI6eyJjb2RlIjoyMDAsInBheWxvYWQiOlt7ImlkIjoyMCwiY29kZSI6ItCfLTI2LTU30JIiLCJkZXNjcmlwdGlvbiI6IkV4IGFiIGRpY3RhIG1pbnVzLiIsImNvdXJzZSI6MSwic3R1ZGVudHNfY291bnQiOjE5LCJzdGFydF95ZWFyIjoyMDI2LCJpc19idWRnZXQiOiJubyIsInNwZWNpYWx0eSI6eyJpZCI6MiwiY29kZSI6IjA2MTM1MzM4IiwibmFtZSI6ItCS0YvRh9C40YHQu9C40YLQtdC70YzQvdCw0Y8g0YLQtdGF0L3QuNC60LAg0Lgg0LjQvdGE0L7RgNC80LDRhtC40L7QvdC90YvQtSDRgdC10YLQuCJ9LCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0yMVQwNzoxMDowNyswMDowMCJ9LHsiaWQiOjksImNvZGUiOiLQny0yNi0zN9CRIiwiZGVzY3JpcHRpb24iOm51bGwsImNvdXJzZSI6MSwic3R1ZGVudHNfY291bnQiOjE5LCJzdGFydF95ZWFyIjoyMDI2LCJpc19idWRnZXQiOiJ5ZXMiLCJzcGVjaWFsdHkiOnsiaWQiOjEsImNvZGUiOiIwNjEzMDEwMCIsIm5hbWUiOiLQoNCw0LfRgNCw0LHQvtGC0YfQuNC6INC/0YDQvtCz0YDQsNC80LzQvdC+0LPQviDQvtCx0LXRgdC/0LXRh9C10L3QuNGPIn0sImNyZWF0ZWRfYXQiOiIyMDI2LTEyLTIxVDA3OjEwOjA3KzAwOjAwIn1dLCJ0aW1lc3RhbXAiOiIyMDI2LTEyLTIxVDA4OjAyOjA2KzAwOjAwIiwic2lnbiI6ImthaXJ6aGFub3YvSzctUk9TQSIsInBhZ2UiOnsibnVtYmVyIjoxLCJzaXplIjoyLCJ0b3RhbF9pdGVtcyI6MjcsInRvdGFsX3BhZ2VzIjoxNH19LCJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xL2FwaS9ncm91cHM/cGVyX3BhZ2U9MiZzb3J0PS1jb2RlIiwicmVzcG9uc2VUaW1lIjozOSwiZHVyYXRpb24iOjM5LCJzaXplIjo3MzUsImlzSHRtbCI6ZmFsc2V9LCJlcnJvciI6bnVsbCwic3RhdHVzIjoicGFzcyIsImFzc2VydGlvblJlc3VsdHMiOltdLCJ0ZXN0UmVzdWx0cyI6W10sInByZVJlcXVlc3RUZXN0UmVzdWx0cyI6W10sInBvc3RSZXNwb25zZVRlc3RSZXN1bHRzIjpbeyJkZXNjcmlwdGlvbiI6ItCa0L7QtCAyMDAiLCJzdGF0dXMiOiJwYXNzIiwidWlkIjoiR3BlQkpPd0J2eHBWVzVuTmFHLVFHIn0seyJkZXNjcmlwdGlvbiI6ItCk0L7RgNC80LDRgiBDOiBjb2RlLCBwYXlsb2FkLCB0aW1lc3RhbXAsIHNpZ24iLCJzdGF0dXMiOiJwYXNzIiwidWlkIjoiSXVDcmcxQ3FWUGE0N19Jc0FLdDZLIn0seyJkZXNjcmlwdGlvbiI6ItCf0LDQs9C40L3QsNGG0LjRjzogcGVyX3BhZ2U9MiIsInN0YXR1cyI6InBhc3MiLCJ1aWQiOiJlVTlCUnk2elBiUlhMY2xNNXlBQTYifSx7ImRlc2NyaXB0aW9uIjoi0KHQvtGA0YLQuNGA0L7QstC60LAgc29ydD0tY29kZSDQv9C+INGD0LHRi9Cy0LDQvdC40Y4iLCJzdGF0dXMiOiJwYXNzIiwidWlkIjoiNmtxNzhhMXRGRkNINXBLTVoyNnB5In0seyJkZXNjcmlwdGlvbiI6ItCf0L7Qu9GPINCz0YDRg9C/0L/RiyDQuCBpc19idWRnZXQgeWVzL25vIiwic3RhdHVzIjoicGFzcyIsInVpZCI6IndDRVk5NlZZYXl4X25pR2lETEtaNiJ9XSwic2hvdWxkU3RvcFJ1bm5lckV4ZWN1dGlvbiI6ZmFsc2UsInJ1bkR1cmF0aW9uIjowLjEwNjQwMjksIm5hbWUiOiIwMSDQodC/0LjRgdC+0Log0LPRgNGD0L/QvyDigJQgMjAwIiwic3VpdGVuYW1lIjoiQzpcXFVzZXJzXFzQutCw0LjRgNC20LDQvdC+0LLQsFxcRGVza3RvcFxcbHByLWNvbGxlZ2UxNVxcYnJ1bm9cXExQUjIwIGthaXJ6aGFub3ZcXDAxIGdyb3VwcyBsaXN0IDIwMCIsInBhdGgiOiIwMSBncm91cHMgbGlzdCAyMDAueW1sIiwiaXRlcmF0aW9uSW5kZXgiOjB9LHsidGVzdCI6eyJmaWxlbmFtZSI6IjAyIGdyb3VwcyBjcmVhdGUgMjAxLnltbCJ9LCJyZXF1ZXN0Ijp7Im1ldGhvZCI6IlBPU1QiLCJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjgxMTUvYXBpL2dyb3VwcyIsImhlYWRlcnMiOnsiQWNjZXB0IjoiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwiVXNlci1BZ2VudCI6ImJydW5vLXJ1bnRpbWUvNC40LjAiLCJDb250ZW50LUxlbmd0aCI6IjE5MCIsIkFjY2VwdC1FbmNvZGluZyI6Imd6aXAsIGNvbXByZXNzLCBkZWZsYXRlLCBiciIsIkhvc3QiOiIxMjcuMC4wLjE6ODExNSIsIkNvbm5lY3Rpb24iOiJrZWVwLWFsaXZlIiwiY29udGVudC10eXBlIjoiYXBwbGljYXRpb24vanNvbiJ9LCJkYXRhIjoie1xuICBcInNwZWNpYWx0eV9pZFwiOiAxLFxuICBcImNvZGVcIjogXCLQny0yNC02OdCvXCIsXG4gIFwiZGVzY3JpcHRpb25cIjogXCLQotC10YHRgtC+0LLQsNGPINCz0YDRg9C/0L/QsCDQuNC3IEJydW5vXCIsXG4gIFwiY291cnNlXCI6IDMsXG4gIFwic3R1ZGVudHNfY291bnRcIjogMTIsXG4gIFwic3RhcnRfeWVhclwiOiAyMDI0LFxuICBcImlzX2J1ZGdldFwiOiB0cnVlXG59IiwiaXNIdG1sIjpmYWxzZX0sInJlc3BvbnNlIjp7InN0YXR1cyI6MjAxLCJzdGF0dXNUZXh0IjoiQ3JlYXRlZCIsImhlYWRlcnMiOnsiaG9zdCI6IjEyNy4wLjAuMTo4MTE1IiwiY29ubmVjdGlvbiI6ImNsb3NlIiwieC1wb3dlcmVkLWJ5IjoiUEhQLzguNC4xOSIsImNhY2hlLWNvbnRyb2wiOiJuby1jYWNoZSwgcHJpdmF0ZSIsImRhdGUiOiJNb24sIDIxIERlYyAyMDI2IDA4OjAyOjA2IEdNVCIsImNvbnRlbnQtdHlwZSI6ImFwcGxpY2F0aW9uL2pzb24iLCJsb2NhdGlvbiI6Imh0dHA6Ly8xMjcuMC4wLjE6ODExNS9hcGkvZ3JvdXBzLzM4IiwiYWNjZXNzLWNvbnRyb2wtYWxsb3ctb3JpZ2luIjoiKiJ9LCJkYXRhIjp7ImNvZGUiOjIwMSwicGF5bG9hZCI6eyJpZCI6MzgsImNvZGUiOiLQny0yNC02OdCvIiwiZGVzY3JpcHRpb24iOiLQotC10YHRgtC+0LLQsNGPINCz0YDRg9C/0L/QsCDQuNC3IEJydW5vIiwiY291cnNlIjozLCJzdHVkZW50c19jb3VudCI6MTIsInN0YXJ0X3llYXIiOjIwMjQsImlzX2J1ZGdldCI6InllcyIsInNwZWNpYWx0eSI6eyJpZCI6MSwiY29kZSI6IjA2MTMwMTAwIiwibmFtZSI6ItCg0LDQt9GA0LDQsdC+0YLRh9C40Log0L/RgNC+0LPRgNCw0LzQvNC90L7Qs9C+INC+0LHQtdGB0L/QtdGH0LXQvdC40Y8ifSwiY3JlYXRlZF9hdCI6IjIwMjYtMTItMjFUMDg6MDI6MDYrMDA6MDAifSwidGltZXN0YW1wIjoiMjAyNi0xMi0yMVQwODowMjowNiswMDowMCIsInNpZ24iOiJrYWlyemhhbm92L0s3LVJPU0EifSwidXJsIjoiaHR0cDovLzEyNy4wLjAuMS9hcGkvZ3JvdXBzIiwicmVzcG9uc2VUaW1lIjozNywiZHVyYXRpb24iOjM3LCJzaXplIjo0MDQsImlzSHRtbCI6ZmFsc2V9LCJlcnJvciI6bnVsbCwic3RhdHVzIjoicGFzcyIsImFzc2VydGlvblJlc3VsdHMiOltdLCJ0ZXN0UmVzdWx0cyI6W10sInByZVJlcXVlc3RUZXN0UmVzdWx0cyI6W10sInBvc3RSZXNwb25zZVRlc3RSZXN1bHRzIjpbeyJkZXNjcmlwdGlvbiI6ItCa0L7QtCAyMDEiLCJzdGF0dXMiOiJwYXNzIiwidWlkIjoieEYtUzE3eEZmOVlDdVhGUEJWZDNHIn0seyJkZXNjcmlwdGlvbiI6ItCe0YLQstC10YIg0LIg0YTQvtGA0LzQsNGC0LUgQyDRgSDQv9C+0LvRj9C80Lgg0LPRgNGD0L/Qv9GLIiwic3RhdHVzIjoicGFzcyIsInVpZCI6IlRxRFktRDg3U2lUNFk4QTJVX2x2NyJ9LHsiZGVzY3JpcHRpb24iOiLQldGB0YLRjCDQt9Cw0LPQvtC70L7QstC+0LogTG9jYXRpb24g0YEg0LDQtNGA0LXRgdC+0Lwg0L3QvtCy0L7QuSDQs9GA0YPQv9C/0YsiLCJzdGF0dXMiOiJwYXNzIiwidWlkIjoiLU5xWVBOUTlsejAweDh1ZlVYOUU1In1dLCJzaG91bGRTdG9wUnVubmVyRXhlY3V0aW9uIjpmYWxzZSwicnVuRHVyYXRpb24iOjAuMTA4MDEwMywibmFtZSI6IjAyINCh0L7Qt9C00LDRgtGMINCz0YDRg9C/0L/RgyDigJQgMjAxIiwic3VpdGVuYW1lIjoiQzpcXFVzZXJzXFzQutCw0LjRgNC20LDQvdC+0LLQsFxcRGVza3RvcFxcbHByLWNvbGxlZ2UxNVxcYnJ1bm9cXExQUjIwIGthaXJ6aGFub3ZcXDAyIGdyb3VwcyBjcmVhdGUgMjAxIiwicGF0aCI6IjAyIGdyb3VwcyBjcmVhdGUgMjAxLnltbCIsIml0ZXJhdGlvbkluZGV4IjowfSx7InRlc3QiOnsiZmlsZW5hbWUiOiIwMyBncm91cHMgY3JlYXRlIGVtcHR5IDQyMi55bWwifSwicmVxdWVzdCI6eyJtZXRob2QiOiJQT1NUIiwidXJsIjoiaHR0cDovLzEyNy4wLjAuMTo4MTE1L2FwaS9ncm91cHMiLCJoZWFkZXJzIjp7IkFjY2VwdCI6ImFwcGxpY2F0aW9uL2pzb24sIHRleHQvcGxhaW4sICovKiIsIlVzZXItQWdlbnQiOiJicnVuby1ydW50aW1lLzQuNC4wIiwiQ29udGVudC1MZW5ndGgiOiIyIiwiQWNjZXB0LUVuY29kaW5nIjoiZ3ppcCwgY29tcHJlc3MsIGRlZmxhdGUsIGJyIiwiSG9zdCI6IjEyNy4wLjAuMTo4MTE1IiwiQ29ubmVjdGlvbiI6ImtlZXAtYWxpdmUiLCJjb250ZW50LXR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIn0sImRhdGEiOiJ7fSIsImlzSHRtbCI6ZmFsc2V9LCJyZXNwb25zZSI6eyJzdGF0dXMiOjQyMiwic3RhdHVzVGV4dCI6IlVucHJvY2Vzc2FibGUgQ29udGVudCIsImhlYWRlcnMiOnsiaG9zdCI6IjEyNy4wLjAuMTo4MTE1IiwiY29ubmVjdGlvbiI6ImNsb3NlIiwieC1wb3dlcmVkLWJ5IjoiUEhQLzguNC4xOSIsImNhY2hlLWNvbnRyb2wiOiJuby1jYWNoZSwgcHJpdmF0ZSIsImRhdGUiOiJNb24sIDIxIERlYyAyMDI2IDA4OjAyOjA2IEdNVCIsImNvbnRlbnQtdHlwZSI6ImFwcGxpY2F0aW9uL2pzb24iLCJhY2Nlc3MtY29udHJvbC1hbGxvdy1vcmlnaW4iOiIqIn0sImRhdGEiOnsiY29kZSI6NDIyLCJwYXlsb2FkIjpudWxsLCJlcnJvciI6ItCe0YjQuNCx0LrQsCDQstCw0LvQuNC00LDRhtC40Lgg0LTQsNC90L3Ri9GFIiwiaW52YWxpZCI6eyJzcGVjaWFsdHlfaWQiOlsi0J/QvtC70LUgwqvQodC/0LXRhtC40LDQu9GM0L3QvtGB0YLRjMK7INC+0LHRj9C30LDRgtC10LvRjNC90L4uIl0sImNvZGUiOlsi0J/QvtC70LUgwqvQmtC+0LQg0LPRgNGD0L/Qv9GLwrsg0L7QsdGP0LfQsNGC0LXQu9GM0L3Qvi4iXSwiY291cnNlIjpbItCf0L7Qu9C1IMKr0JrRg9GA0YHCuyDQvtCx0Y/Qt9Cw0YLQtdC70YzQvdC+LiJdLCJzdHVkZW50c19jb3VudCI6WyLQn9C+0LvQtSDCq9Ca0L7Qu9C40YfQtdGB0YLQstC+INGB0YLRg9C00LXQvdGC0L7QssK7INC+0LHRj9C30LDRgtC10LvRjNC90L4uIl0sInN0YXJ0X3llYXIiOlsi0J/QvtC70LUgwqvQk9C+0LQg0L3QsNGH0LDQu9CwINC+0LHRg9GH0LXQvdC40Y/CuyDQvtCx0Y/Qt9Cw0YLQtdC70YzQvdC+LiJdfSwidGltZXN0YW1wIjoiMjAyNi0xMi0yMVQwODowMjowNiswMDowMCIsInNpZ24iOiJrYWlyemhhbm92L0s3LVJPU0EifSwidXJsIjoiaHR0cDovLzEyNy4wLjAuMS9hcGkvZ3JvdXBzIiwicmVzcG9uc2VUaW1lIjoyMiwiZHVyYXRpb24iOjIyLCJzaXplIjo1NjEsImlzSHRtbCI6ZmFsc2V9LCJlcnJvciI6bnVsbCwic3RhdHVzIjoicGFzcyIsImFzc2VydGlvblJlc3VsdHMiOltdLCJ0ZXN0UmVzdWx0cyI6W10sInByZVJlcXVlc3RUZXN0UmVzdWx0cyI6W10sInBvc3RSZXNwb25zZVRlc3RSZXN1bHRzIjpbeyJkZXNjcmlwdGlvbiI6ItCa0L7QtCA0MjIiLCJzdGF0dXMiOiJwYXNzIiwidWlkIjoic0NjVXZfcno1X212M0tzSDhFZHhEIn0seyJkZXNjcmlwdGlvbiI6ItCe0YjQuNCx0LrQuCDQstCw0LvQuNC00LDRhtC40Lgg0LIg0YTQvtGA0LzQsNGC0LUgQyIsInN0YXR1cyI6InBhc3MiLCJ1aWQiOiItMmlhMWkxUjhKUm1oZnBrMVE4ZG8ifV0sInNob3VsZFN0b3BSdW5uZXJFeGVjdXRpb24iOmZhbHNlLCJydW5EdXJhdGlvbiI6MC4wODY5MjA1LCJuYW1lIjoiMDMg0KHQvtC30LTQsNGC0Ywg0LPRgNGD0L/Qv9GDIOKAlCDQv9GD0YHRgtC+0LUg0YLQtdC70L4g4oCUIDQyMiIsInN1aXRlbmFtZSI6IkM6XFxVc2Vyc1xc0LrQsNC40YDQttCw0L3QvtCy0LBcXERlc2t0b3BcXGxwci1jb2xsZWdlMTVcXGJydW5vXFxMUFIyMCBrYWlyemhhbm92XFwwMyBncm91cHMgY3JlYXRlIGVtcHR5IDQyMiIsInBhdGgiOiIwMyBncm91cHMgY3JlYXRlIGVtcHR5IDQyMi55bWwiLCJpdGVyYXRpb25JbmRleCI6MH0seyJ0ZXN0Ijp7ImZpbGVuYW1lIjoiMDQgZ3JvdXBzIHNob3cgMjAwLnltbCJ9LCJyZXF1ZXN0Ijp7Im1ldGhvZCI6IkdFVCIsInVybCI6Imh0dHA6Ly8xMjcuMC4wLjE6ODExNS9hcGkvZ3JvdXBzLzM4IiwiaGVhZGVycyI6eyJBY2NlcHQiOiJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCJVc2VyLUFnZW50IjoiYnJ1bm8tcnVudGltZS80LjQuMCIsIkFjY2VwdC1FbmNvZGluZyI6Imd6aXAsIGNvbXByZXNzLCBkZWZsYXRlLCBiciIsIkhvc3QiOiIxMjcuMC4wLjE6ODExNSIsIkNvbm5lY3Rpb24iOiJrZWVwLWFsaXZlIiwiY29udGVudC10eXBlIjpudWxsfSwiaXNIdG1sIjpmYWxzZX0sInJlc3BvbnNlIjp7InN0YXR1cyI6MjAwLCJzdGF0dXNUZXh0IjoiT0siLCJoZWFkZXJzIjp7Imhvc3QiOiIxMjcuMC4wLjE6ODExNSIsImNvbm5lY3Rpb24iOiJjbG9zZSIsIngtcG93ZXJlZC1ieSI6IlBIUC84LjQuMTkiLCJjYWNoZS1jb250cm9sIjoibm8tY2FjaGUsIHByaXZhdGUiLCJkYXRlIjoiTW9uLCAyMSBEZWMgMjAyNiAwODowMjowNiBHTVQiLCJjb250ZW50LXR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwiYWNjZXNzLWNvbnRyb2wtYWxsb3ctb3JpZ2luIjoiKiJ9LCJkYXRhIjp7ImNvZGUiOjIwMCwicGF5bG9hZCI6eyJpZCI6MzgsImNvZGUiOiLQny0yNC02OdCvIiwiZGVzY3JpcHRpb24iOiLQotC10YHRgtC+0LLQsNGPINCz0YDRg9C/0L/QsCDQuNC3IEJydW5vIiwiY291cnNlIjozLCJzdHVkZW50c19jb3VudCI6MTIsInN0YXJ0X3llYXIiOjIwMjQsImlzX2J1ZGdldCI6InllcyIsInNwZWNpYWx0eSI6eyJpZCI6MSwiY29kZSI6IjA2MTMwMTAwIiwibmFtZSI6ItCg0LDQt9GA0LDQsdC+0YLRh9C40Log0L/RgNC+0LPRgNCw0LzQvNC90L7Qs9C+INC+0LHQtdGB0L/QtdGH0LXQvdC40Y8ifSwiY3JlYXRlZF9hdCI6IjIwMjYtMTItMjFUMDg6MDI6MDYrMDA6MDAifSwidGltZXN0YW1wIjoiMjAyNi0xMi0yMVQwODowMjowNiswMDowMCIsInNpZ24iOiJrYWlyemhhbm92L0s3LVJPU0EifSwidXJsIjoiaHR0cDovLzEyNy4wLjAuMS9hcGkvZ3JvdXBzLzM4IiwicmVzcG9uc2VUaW1lIjozOSwiZHVyYXRpb24iOjM5LCJzaXplIjo0MDQsImlzSHRtbCI6ZmFsc2V9LCJlcnJvciI6bnVsbCwic3RhdHVzIjoicGFzcyIsImFzc2VydGlvblJlc3VsdHMiOltdLCJ0ZXN0UmVzdWx0cyI6W10sInByZVJlcXVlc3RUZXN0UmVzdWx0cyI6W10sInBvc3RSZXNwb25zZVRlc3RSZXN1bHRzIjpbeyJkZXNjcmlwdGlvbiI6ItCa0L7QtCAyMDAiLCJzdGF0dXMiOiJwYXNzIiwidWlkIjoidEJCOUpMSFg0Zzc2Z1NJWXRhRWFGIn0seyJkZXNjcmlwdGlvbiI6ItCi0LAg0LbQtSDQs9GA0YPQv9C/0LAsINGH0YLQviDRgdC+0LfQtNCw0L3QsCDQsiDQt9Cw0L/RgNC+0YHQtSAwMiIsInN0YXR1cyI6InBhc3MiLCJ1aWQiOiJ2LTg0MjdsaFBFRzNrTmZoZmVzeWUifV0sInNob3VsZFN0b3BSdW5uZXJFeGVjdXRpb24iOmZhbHNlLCJydW5EdXJhdGlvbiI6MC4xMDkzOTc0LCJuYW1lIjoiMDQg0J/QvtC70YPRh9C40YLRjCDQs9GA0YPQv9C/0YMg4oCUIDIwMCIsInN1aXRlbmFtZSI6IkM6XFxVc2Vyc1xc0LrQsNC40YDQttCw0L3QvtCy0LBcXERlc2t0b3BcXGxwci1jb2xsZWdlMTVcXGJydW5vXFxMUFIyMCBrYWlyemhhbm92XFwwNCBncm91cHMgc2hvdyAyMDAiLCJwYXRoIjoiMDQgZ3JvdXBzIHNob3cgMjAwLnltbCIsIml0ZXJhdGlvbkluZGV4IjowfSx7InRlc3QiOnsiZmlsZW5hbWUiOiIwNSBncm91cHMgcGF0Y2ggMjAwLnltbCJ9LCJyZXF1ZXN0Ijp7Im1ldGhvZCI6IlBBVENIIiwidXJsIjoiaHR0cDovLzEyNy4wLjAuMTo4MTE1L2FwaS9ncm91cHMvMzgiLCJoZWFkZXJzIjp7IkFjY2VwdCI6ImFwcGxpY2F0aW9uL2pzb24sIHRleHQvcGxhaW4sICovKiIsIlVzZXItQWdlbnQiOiJicnVuby1ydW50aW1lLzQuNC4wIiwiQ29udGVudC1MZW5ndGgiOiIyNiIsIkFjY2VwdC1FbmNvZGluZyI6Imd6aXAsIGNvbXByZXNzLCBkZWZsYXRlLCBiciIsIkhvc3QiOiIxMjcuMC4wLjE6ODExNSIsIkNvbm5lY3Rpb24iOiJrZWVwLWFsaXZlIiwiY29udGVudC10eXBlIjoiYXBwbGljYXRpb24vanNvbiJ9LCJkYXRhIjoie1xuICBcInN0dWRlbnRzX2NvdW50XCI6IDEwXG59IiwiaXNIdG1sIjpmYWxzZX0sInJlc3BvbnNlIjp7InN0YXR1cyI6MjAwLCJzdGF0dXNUZXh0IjoiT0siLCJoZWFkZXJzIjp7Imhvc3QiOiIxMjcuMC4wLjE6ODExNSIsImNvbm5lY3Rpb24iOiJjbG9zZSIsIngtcG93ZXJlZC1ieSI6IlBIUC84LjQuMTkiLCJjYWNoZS1jb250cm9sIjoibm8tY2FjaGUsIHByaXZhdGUiLCJkYXRlIjoiTW9uLCAyMSBEZWMgMjAyNiAwODowMjowNiBHTVQiLCJjb250ZW50LXR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwiYWNjZXNzLWNvbnRyb2wtYWxsb3ctb3JpZ2luIjoiKiJ9LCJkYXRhIjp7ImNvZGUiOjIwMCwicGF5bG9hZCI6eyJpZCI6MzgsImNvZGUiOiLQny0yNC02OdCvIiwiZGVzY3JpcHRpb24iOiLQotC10YHRgtC+0LLQsNGPINCz0YDRg9C/0L/QsCDQuNC3IEJydW5vIiwiY291cnNlIjozLCJzdHVkZW50c19jb3VudCI6MTAsInN0YXJ0X3llYXIiOjIwMjQsImlzX2J1ZGdldCI6InllcyIsInNwZWNpYWx0eSI6eyJpZCI6MSwiY29kZSI6IjA2MTMwMTAwIiwibmFtZSI6ItCg0LDQt9GA0LDQsdC+0YLRh9C40Log0L/RgNC+0LPRgNCw0LzQvNC90L7Qs9C+INC+0LHQtdGB0L/QtdGH0LXQvdC40Y8ifSwiY3JlYXRlZF9hdCI6IjIwMjYtMTItMjFUMDg6MDI6MDYrMDA6MDAifSwidGltZXN0YW1wIjoiMjAyNi0xMi0yMVQwODowMjowNiswMDowMCIsInNpZ24iOiJrYWlyemhhbm92L0s3LVJPU0EifSwidXJsIjoiaHR0cDovLzEyNy4wLjAuMS9hcGkvZ3JvdXBzLzM4IiwicmVzcG9uc2VUaW1lIjozOSwiZHVyYXRpb24iOjM5LCJzaXplIjo0MDQsImlzSHRtbCI6ZmFsc2V9LCJlcnJvciI6bnVsbCwic3RhdHVzIjoicGFzcyIsImFzc2VydGlvblJlc3VsdHMiOltdLCJ0ZXN0UmVzdWx0cyI6W10sInByZVJlcXVlc3RUZXN0UmVzdWx0cyI6W10sInBvc3RSZXNwb25zZVRlc3RSZXN1bHRzIjpbeyJkZXNjcmlwdGlvbiI6ItCa0L7QtCAyMDAiLCJzdGF0dXMiOiJwYXNzIiwidWlkIjoid0VsTk1EWmJsc2U1V0pfOWlYaGxsIn0seyJkZXNjcmlwdGlvbiI6IlBBVENIINC40LfQvNC10L3QuNC7INGC0L7Qu9GM0LrQviDQv9C10YDQtdC00LDQvdC90L7QtSDQv9C+0LvQtSIsInN0YXR1cyI6InBhc3MiLCJ1aWQiOiJoYVU0cHowOGZITjlTbE0yV1g4MF8ifV0sInNob3VsZFN0b3BSdW5uZXJFeGVjdXRpb24iOmZhbHNlLCJydW5EdXJhdGlvbiI6MC4xMTI2ODc4LCJuYW1lIjoiMDUgUEFUQ0gg4oCUINC+0LTQvdC+INC/0L7Qu9C1IOKAlCAyMDAiLCJzdWl0ZW5hbWUiOiJDOlxcVXNlcnNcXNC60LDQuNGA0LbQsNC90L7QstCwXFxEZXNrdG9wXFxscHItY29sbGVnZTE1XFxicnVub1xcTFBSMjAga2FpcnpoYW5vdlxcMDUgZ3JvdXBzIHBhdGNoIDIwMCIsInBhdGgiOiIwNSBncm91cHMgcGF0Y2ggMjAwLnltbCIsIml0ZXJhdGlvbkluZGV4IjowfSx7InRlc3QiOnsiZmlsZW5hbWUiOiIwNiBncm91cHMgcHV0IDQyMi55bWwifSwicmVxdWVzdCI6eyJtZXRob2QiOiJQVVQiLCJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjgxMTUvYXBpL2dyb3Vwcy8zOCIsImhlYWRlcnMiOnsiQWNjZXB0IjoiYXBwbGljYXRpb24vanNvbiwgdGV4dC9wbGFpbiwgKi8qIiwiVXNlci1BZ2VudCI6ImJydW5vLXJ1bnRpbWUvNC40LjAiLCJDb250ZW50LUxlbmd0aCI6IjI2IiwiQWNjZXB0LUVuY29kaW5nIjoiZ3ppcCwgY29tcHJlc3MsIGRlZmxhdGUsIGJyIiwiSG9zdCI6IjEyNy4wLjAuMTo4MTE1IiwiQ29ubmVjdGlvbiI6ImtlZXAtYWxpdmUiLCJjb250ZW50LXR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIn0sImRhdGEiOiJ7XG4gIFwic3R1ZGVudHNfY291bnRcIjogMTFcbn0iLCJpc0h0bWwiOmZhbHNlfSwicmVzcG9uc2UiOnsic3RhdHVzIjo0MjIsInN0YXR1c1RleHQiOiJVbnByb2Nlc3NhYmxlIENvbnRlbnQiLCJoZWFkZXJzIjp7Imhvc3QiOiIxMjcuMC4wLjE6ODExNSIsImNvbm5lY3Rpb24iOiJjbG9zZSIsIngtcG93ZXJlZC1ieSI6IlBIUC84LjQuMTkiLCJjYWNoZS1jb250cm9sIjoibm8tY2FjaGUsIHByaXZhdGUiLCJkYXRlIjoiTW9uLCAyMSBEZWMgMjAyNiAwODowMjowNiBHTVQiLCJjb250ZW50LXR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwiYWNjZXNzLWNvbnRyb2wtYWxsb3ctb3JpZ2luIjoiKiJ9LCJkYXRhIjp7ImNvZGUiOjQyMiwicGF5bG9hZCI6bnVsbCwiZXJyb3IiOiLQntGI0LjQsdC60LAg0LLQsNC70LjQtNCw0YbQuNC4INC00LDQvdC90YvRhSIsImludmFsaWQiOnsic3BlY2lhbHR5X2lkIjpbItCf0L7Qu9C1IMKr0KHQv9C10YbQuNCw0LvRjNC90L7RgdGC0YzCuyDQvtCx0Y/Qt9Cw0YLQtdC70YzQvdC+LiJdLCJjb2RlIjpbItCf0L7Qu9C1IMKr0JrQvtC0INCz0YDRg9C/0L/Ri8K7INC+0LHRj9C30LDRgtC10LvRjNC90L4uIl0sImNvdXJzZSI6WyLQn9C+0LvQtSDCq9Ca0YPRgNGBwrsg0L7QsdGP0LfQsNGC0LXQu9GM0L3Qvi4iXSwic3RhcnRfeWVhciI6WyLQn9C+0LvQtSDCq9CT0L7QtCDQvdCw0YfQsNC70LAg0L7QsdGD0YfQtdC90LjRj8K7INC+0LHRj9C30LDRgtC10LvRjNC90L4uIl19LCJ0aW1lc3RhbXAiOiIyMDI2LTEyLTIxVDA4OjAyOjA2KzAwOjAwIiwic2lnbiI6ImthaXJ6aGFub3YvSzctUk9TQSJ9LCJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xL2FwaS9ncm91cHMvMzgiLCJyZXNwb25zZVRpbWUiOjQwLCJkdXJhdGlvbiI6NDAsInNpemUiOjQ2MywiaXNIdG1sIjpmYWxzZX0sImVycm9yIjpudWxsLCJzdGF0dXMiOiJwYXNzIiwiYXNzZXJ0aW9uUmVzdWx0cyI6W10sInRlc3RSZXN1bHRzIjpbXSwicHJlUmVxdWVzdFRlc3RSZXN1bHRzIjpbXSwicG9zdFJlc3BvbnNlVGVzdFJlc3VsdHMiOlt7ImRlc2NyaXB0aW9uIjoi0JrQvtC0IDQyMiIsInN0YXR1cyI6InBhc3MiLCJ1aWQiOiJDSUptZkcyT1JJZ1JpS2tlcEtScXYifSx7ImRlc2NyaXB0aW9uIjoiUFVUINGC0YDQtdCx0YPQtdGCINCy0YHQtSDQvtCx0Y/Qt9Cw0YLQtdC70YzQvdGL0LUg0L/QvtC70Y8iLCJzdGF0dXMiOiJwYXNzIiwidWlkIjoiU3ZCSFhlZ1NMZldxUkN3blJ1YnhpIn1dLCJzaG91bGRTdG9wUnVubmVyRXhlY3V0aW9uIjpmYWxzZSwicnVuRHVyYXRpb24iOjAuMDk5NTE5OSwibmFtZSI6IjA2IFBVVCDigJQg0L7QtNC90L4g0L/QvtC70LUg4oCUIDQyMiIsInN1aXRlbmFtZSI6IkM6XFxVc2Vyc1xc0LrQsNC40YDQttCw0L3QvtCy0LBcXERlc2t0b3BcXGxwci1jb2xsZWdlMTVcXGJydW5vXFxMUFIyMCBrYWlyemhhbm92XFwwNiBncm91cHMgcHV0IDQyMiIsInBhdGgiOiIwNiBncm91cHMgcHV0IDQyMi55bWwiLCJpdGVyYXRpb25JbmRleCI6MH0seyJ0ZXN0Ijp7ImZpbGVuYW1lIjoiMDcgZ3JvdXBzIGRlbGV0ZSAyMDQueW1sIn0sInJlcXVlc3QiOnsibWV0aG9kIjoiREVMRVRFIiwidXJsIjoiaHR0cDovLzEyNy4wLjAuMTo4MTE1L2FwaS9ncm91cHMvMzgiLCJoZWFkZXJzIjp7IkFjY2VwdCI6ImFwcGxpY2F0aW9uL2pzb24sIHRleHQvcGxhaW4sICovKiIsIlVzZXItQWdlbnQiOiJicnVuby1ydW50aW1lLzQuNC4wIiwiQWNjZXB0LUVuY29kaW5nIjoiZ3ppcCwgY29tcHJlc3MsIGRlZmxhdGUsIGJyIiwiSG9zdCI6IjEyNy4wLjAuMTo4MTE1IiwiQ29ubmVjdGlvbiI6ImtlZXAtYWxpdmUiLCJjb250ZW50LXR5cGUiOm51bGx9LCJpc0h0bWwiOmZhbHNlfSwicmVzcG9uc2UiOnsic3RhdHVzIjoyMDQsInN0YXR1c1RleHQiOiJObyBDb250ZW50IiwiaGVhZGVycyI6eyJob3N0IjoiMTI3LjAuMC4xOjgxMTUiLCJjb25uZWN0aW9uIjoiY2xvc2UiLCJ4LXBvd2VyZWQtYnkiOiJQSFAvOC40LjE5IiwiY2FjaGUtY29udHJvbCI6Im5vLWNhY2hlLCBwcml2YXRlIiwiZGF0ZSI6Ik1vbiwgMjEgRGVjIDIwMjYgMDg6MDI6MDYgR01UIiwiYWNjZXNzLWNvbnRyb2wtYWxsb3ctb3JpZ2luIjoiKiJ9LCJkYXRhIjoiIiwidXJsIjoiaHR0cDovLzEyNy4wLjAuMS9hcGkvZ3JvdXBzLzM4IiwicmVzcG9uc2VUaW1lIjoyNCwiZHVyYXRpb24iOjI0LCJzaXplIjowLCJpc0h0bWwiOmZhbHNlfSwiZXJyb3IiOm51bGwsInN0YXR1cyI6InBhc3MiLCJhc3NlcnRpb25SZXN1bHRzIjpbXSwidGVzdFJlc3VsdHMiOltdLCJwcmVSZXF1ZXN0VGVzdFJlc3VsdHMiOltdLCJwb3N0UmVzcG9uc2VUZXN0UmVzdWx0cyI6W3siZGVzY3JpcHRpb24iOiLQmtC+0LQgMjA0Iiwic3RhdHVzIjoicGFzcyIsInVpZCI6IlJKVXBMdzdKYU5xTkdrTkdMWUlsVyJ9LHsiZGVzY3JpcHRpb24iOiLQotC10LvQviDQvtGC0LLQtdGC0LAg0L/Rg9GB0YLQvtC1Iiwic3RhdHVzIjoicGFzcyIsInVpZCI6Ik5hQ3E5UkpMckNxaWp1RHE2MW5TYiJ9XSwic2hvdWxkU3RvcFJ1bm5lckV4ZWN1dGlvbiI6ZmFsc2UsInJ1bkR1cmF0aW9uIjowLjA4NDM5NywibmFtZSI6IjA3IERFTEVURSDigJQg0YPQtNCw0LvQuNGC0Ywg0LPRgNGD0L/Qv9GDIOKAlCAyMDQiLCJzdWl0ZW5hbWUiOiJDOlxcVXNlcnNcXNC60LDQuNGA0LbQsNC90L7QstCwXFxEZXNrdG9wXFxscHItY29sbGVnZTE1XFxicnVub1xcTFBSMjAga2FpcnpoYW5vdlxcMDcgZ3JvdXBzIGRlbGV0ZSAyMDQiLCJwYXRoIjoiMDcgZ3JvdXBzIGRlbGV0ZSAyMDQueW1sIiwiaXRlcmF0aW9uSW5kZXgiOjB9LHsidGVzdCI6eyJmaWxlbmFtZSI6IjA4IGdyb3VwcyBzaG93IGRlbGV0ZWQgNDA0LnltbCJ9LCJyZXF1ZXN0Ijp7Im1ldGhvZCI6IkdFVCIsInVybCI6Imh0dHA6Ly8xMjcuMC4wLjE6ODExNS9hcGkvZ3JvdXBzLzM4IiwiaGVhZGVycyI6eyJBY2NlcHQiOiJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCJVc2VyLUFnZW50IjoiYnJ1bm8tcnVudGltZS80LjQuMCIsIkFjY2VwdC1FbmNvZGluZyI6Imd6aXAsIGNvbXByZXNzLCBkZWZsYXRlLCBiciIsIkhvc3QiOiIxMjcuMC4wLjE6ODExNSIsIkNvbm5lY3Rpb24iOiJrZWVwLWFsaXZlIiwiY29udGVudC10eXBlIjpudWxsfSwiaXNIdG1sIjpmYWxzZX0sInJlc3BvbnNlIjp7InN0YXR1cyI6NDA0LCJzdGF0dXNUZXh0IjoiTm90IEZvdW5kIiwiaGVhZGVycyI6eyJob3N0IjoiMTI3LjAuMC4xOjgxMTUiLCJjb25uZWN0aW9uIjoiY2xvc2UiLCJ4LXBvd2VyZWQtYnkiOiJQSFAvOC40LjE5IiwiY2FjaGUtY29udHJvbCI6Im5vLWNhY2hlLCBwcml2YXRlIiwiZGF0ZSI6Ik1vbiwgMjEgRGVjIDIwMjYgMDg6MDI6MDYgR01UIiwiY29udGVudC10eXBlIjoiYXBwbGljYXRpb24vanNvbiIsImFjY2Vzcy1jb250cm9sLWFsbG93LW9yaWdpbiI6IioifSwiZGF0YSI6eyJjb2RlIjo0MDQsInBheWxvYWQiOm51bGwsImVycm9yIjoi0KDQtdGB0YPRgNGBINC90LUg0L3QsNC50LTQtdC9IiwidGltZXN0YW1wIjoiMjAyNi0xMi0yMVQwODowMjowNiswMDowMCIsInNpZ24iOiJrYWlyemhhbm92L0s3LVJPU0EifSwidXJsIjoiaHR0cDovLzEyNy4wLjAuMS9hcGkvZ3JvdXBzLzM4IiwicmVzcG9uc2VUaW1lIjozNSwiZHVyYXRpb24iOjM1LCJzaXplIjoxMzYsImlzSHRtbCI6ZmFsc2V9LCJlcnJvciI6bnVsbCwic3RhdHVzIjoicGFzcyIsImFzc2VydGlvblJlc3VsdHMiOltdLCJ0ZXN0UmVzdWx0cyI6W10sInByZVJlcXVlc3RUZXN0UmVzdWx0cyI6W10sInBvc3RSZXNwb25zZVRlc3RSZXN1bHRzIjpbeyJkZXNjcmlwdGlvbiI6ItCa0L7QtCA0MDQiLCJzdGF0dXMiOiJwYXNzIiwidWlkIjoiNVNESloxOG9HTTZkRkNTOHgxM2Q2In0seyJkZXNjcmlwdGlvbiI6ItCe0YjQuNCx0LrQsCA0MDQg0LIg0YTQvtGA0LzQsNGC0LUgQyIsInN0YXR1cyI6InBhc3MiLCJ1aWQiOiJFNnlzVDhQc21tY1JfR1poRGktR0oifV0sInNob3VsZFN0b3BSdW5uZXJFeGVjdXRpb24iOmZhbHNlLCJydW5EdXJhdGlvbiI6MC4wOTQzNDM4LCJuYW1lIjoiMDggR0VUINGD0LTQsNC70ZHQvdC90L7QuSDQs9GA0YPQv9C/0Ysg4oCUIDQwNCIsInN1aXRlbmFtZSI6IkM6XFxVc2Vyc1xc0LrQsNC40YDQttCw0L3QvtCy0LBcXERlc2t0b3BcXGxwci1jb2xsZWdlMTVcXGJydW5vXFxMUFIyMCBrYWlyemhhbm92XFwwOCBncm91cHMgc2hvdyBkZWxldGVkIDQwNCIsInBhdGgiOiIwOCBncm91cHMgc2hvdyBkZWxldGVkIDQwNC55bWwiLCJpdGVyYXRpb25JbmRleCI6MH0seyJ0ZXN0Ijp7ImZpbGVuYW1lIjoiMDkgZ3JvdXBzIHBhdGNoIG5vIGlkIDQwNS55bWwifSwicmVxdWVzdCI6eyJtZXRob2QiOiJQQVRDSCIsInVybCI6Imh0dHA6Ly8xMjcuMC4wLjE6ODExNS9hcGkvZ3JvdXBzIiwiaGVhZGVycyI6eyJBY2NlcHQiOiJhcHBsaWNhdGlvbi9qc29uLCB0ZXh0L3BsYWluLCAqLyoiLCJVc2VyLUFnZW50IjoiYnJ1bm8tcnVudGltZS80LjQuMCIsIkNvbnRlbnQtTGVuZ3RoIjoiMjYiLCJBY2NlcHQtRW5jb2RpbmciOiJnemlwLCBjb21wcmVzcywgZGVmbGF0ZSwgYnIiLCJIb3N0IjoiMTI3LjAuMC4xOjgxMTUiLCJDb25uZWN0aW9uIjoia2VlcC1hbGl2ZSIsImNvbnRlbnQtdHlwZSI6ImFwcGxpY2F0aW9uL2pzb24ifSwiZGF0YSI6IntcbiAgXCJzdHVkZW50c19jb3VudFwiOiAxMFxufSIsImlzSHRtbCI6ZmFsc2V9LCJyZXNwb25zZSI6eyJzdGF0dXMiOjQwNSwic3RhdHVzVGV4dCI6Ik1ldGhvZCBOb3QgQWxsb3dlZCIsImhlYWRlcnMiOnsiaG9zdCI6IjEyNy4wLjAuMTo4MTE1IiwiY29ubmVjdGlvbiI6ImNsb3NlIiwieC1wb3dlcmVkLWJ5IjoiUEhQLzguNC4xOSIsImNhY2hlLWNvbnRyb2wiOiJuby1jYWNoZSwgcHJpdmF0ZSIsImRhdGUiOiJNb24sIDIxIERlYyAyMDI2IDA4OjAyOjA2IEdNVCIsImNvbnRlbnQtdHlwZSI6ImFwcGxpY2F0aW9uL2pzb24iLCJhY2Nlc3MtY29udHJvbC1hbGxvdy1vcmlnaW4iOiIqIn0sImRhdGEiOnsiY29kZSI6NDA1LCJwYXlsb2FkIjpudWxsLCJlcnJvciI6ItCc0LXRgtC+0LQg0L3QtSDQv9C+0LTQtNC10YDQttC40LLQsNC10YLRgdGPINC00LvRjyDRjdGC0L7Qs9C+INCw0LTRgNC10YHQsCIsInRpbWVzdGFtcCI6IjIwMjYtMTItMjFUMDg6MDI6MDYrMDA6MDAiLCJzaWduIjoia2FpcnpoYW5vdi9LNy1ST1NBIn0sInVybCI6Imh0dHA6Ly8xMjcuMC4wLjEvYXBpL2dyb3VwcyIsInJlc3BvbnNlVGltZSI6MTgsImR1cmF0aW9uIjoxOCwic2l6ZSI6MTgxLCJpc0h0bWwiOmZhbHNlfSwiZXJyb3IiOm51bGwsInN0YXR1cyI6InBhc3MiLCJhc3NlcnRpb25SZXN1bHRzIjpbXSwidGVzdFJlc3VsdHMiOltdLCJwcmVSZXF1ZXN0VGVzdFJlc3VsdHMiOltdLCJwb3N0UmVzcG9uc2VUZXN0UmVzdWx0cyI6W3siZGVzY3JpcHRpb24iOiLQmtC+0LQgNDA1Iiwic3RhdHVzIjoicGFzcyIsInVpZCI6IjdVXzVYMkh5OHV1SllxSld2MmhWTyJ9LHsiZGVzY3JpcHRpb24iOiLQntGI0LjQsdC60LAgNDA1INCyINGE0L7RgNC80LDRgtC1IEMiLCJzdGF0dXMiOiJwYXNzIiwidWlkIjoiUW04LWN6U2ZPS3ZOcTBHNXF5Ui1ZIn1dLCJzaG91bGRTdG9wUnVubmVyRXhlY3V0aW9uIjpmYWxzZSwicnVuRHVyYXRpb24iOjAuMDgwNDE5NywibmFtZSI6IjA5IFBBVENIINCx0LXQtyBpZCDigJQgNDA1Iiwic3VpdGVuYW1lIjoiQzpcXFVzZXJzXFzQutCw0LjRgNC20LDQvdC+0LLQsFxcRGVza3RvcFxcbHByLWNvbGxlZ2UxNVxcYnJ1bm9cXExQUjIwIGthaXJ6aGFub3ZcXDA5IGdyb3VwcyBwYXRjaCBubyBpZCA0MDUiLCJwYXRoIjoiMDkgZ3JvdXBzIHBhdGNoIG5vIGlkIDQwNS55bWwiLCJpdGVyYXRpb25JbmRleCI6MH0seyJ0ZXN0Ijp7ImZpbGVuYW1lIjoiMTAgZ3JvdXBzIGJyb2tlbiBqc29uIDQyMi55bWwifSwicmVxdWVzdCI6eyJtZXRob2QiOiJQT1NUIiwidXJsIjoiaHR0cDovLzEyNy4wLjAuMTo4MTE1L2FwaS9ncm91cHMiLCJoZWFkZXJzIjp7IkFjY2VwdCI6ImFwcGxpY2F0aW9uL2pzb24sIHRleHQvcGxhaW4sICovKiIsIlVzZXItQWdlbnQiOiJicnVuby1ydW50aW1lLzQuNC4wIiwiQ29udGVudC1MZW5ndGgiOiI4IiwiQWNjZXB0LUVuY29kaW5nIjoiZ3ppcCwgY29tcHJlc3MsIGRlZmxhdGUsIGJyIiwiSG9zdCI6IjEyNy4wLjAuMTo4MTE1IiwiQ29ubmVjdGlvbiI6ImtlZXAtYWxpdmUiLCJjb250ZW50LXR5cGUiOiJ0ZXh0L3BsYWluIn0sImRhdGEiOiJ7XCJjb2RlXCI6IiwiaXNIdG1sIjpmYWxzZX0sInJlc3BvbnNlIjp7InN0YXR1cyI6NDIyLCJzdGF0dXNUZXh0IjoiVW5wcm9jZXNzYWJsZSBDb250ZW50IiwiaGVhZGVycyI6eyJob3N0IjoiMTI3LjAuMC4xOjgxMTUiLCJjb25uZWN0aW9uIjoiY2xvc2UiLCJ4LXBvd2VyZWQtYnkiOiJQSFAvOC40LjE5IiwiY2FjaGUtY29udHJvbCI6Im5vLWNhY2hlLCBwcml2YXRlIiwiZGF0ZSI6Ik1vbiwgMjEgRGVjIDIwMjYgMDg6MDI6MDYgR01UIiwiY29udGVudC10eXBlIjoiYXBwbGljYXRpb24vanNvbiIsImFjY2Vzcy1jb250cm9sLWFsbG93LW9yaWdpbiI6IioifSwiZGF0YSI6eyJjb2RlIjo0MjIsInBheWxvYWQiOm51bGwsImVycm9yIjoi0J7RiNC40LHQutCwINCy0LDQu9C40LTQsNGG0LjQuCDQtNCw0L3QvdGL0YUiLCJpbnZhbGlkIjp7InNwZWNpYWx0eV9pZCI6WyLQn9C+0LvQtSDCq9Ch0L/QtdGG0LjQsNC70YzQvdC+0YHRgtGMwrsg0L7QsdGP0LfQsNGC0LXQu9GM0L3Qvi4iXSwiY29kZSI6WyLQn9C+0LvQtSDCq9Ca0L7QtCDQs9GA0YPQv9C/0YvCuyDQvtCx0Y/Qt9Cw0YLQtdC70YzQvdC+LiJdLCJjb3Vyc2UiOlsi0J/QvtC70LUgwqvQmtGD0YDRgcK7INC+0LHRj9C30LDRgtC10LvRjNC90L4uIl0sInN0dWRlbnRzX2NvdW50IjpbItCf0L7Qu9C1IMKr0JrQvtC70LjRh9C10YHRgtCy0L4g0YHRgtGD0LTQtdC90YLQvtCywrsg0L7QsdGP0LfQsNGC0LXQu9GM0L3Qvi4iXSwic3RhcnRfeWVhciI6WyLQn9C+0LvQtSDCq9CT0L7QtCDQvdCw0YfQsNC70LAg0L7QsdGD0YfQtdC90LjRj8K7INC+0LHRj9C30LDRgtC10LvRjNC90L4uIl19LCJ0aW1lc3RhbXAiOiIyMDI2LTEyLTIxVDA4OjAyOjA2KzAwOjAwIiwic2lnbiI6ImthaXJ6aGFub3YvSzctUk9TQSJ9LCJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xL2FwaS9ncm91cHMiLCJyZXNwb25zZVRpbWUiOjIxLCJkdXJhdGlvbiI6MjEsInNpemUiOjU2MSwiaXNIdG1sIjpmYWxzZX0sImVycm9yIjpudWxsLCJzdGF0dXMiOiJwYXNzIiwiYXNzZXJ0aW9uUmVzdWx0cyI6W10sInRlc3RSZXN1bHRzIjpbXSwicHJlUmVxdWVzdFRlc3RSZXN1bHRzIjpbXSwicG9zdFJlc3BvbnNlVGVzdFJlc3VsdHMiOlt7ImRlc2NyaXB0aW9uIjoi0JrQvtC0IDQyMiwg0LAg0L3QtSA0MDAiLCJzdGF0dXMiOiJwYXNzIiwidWlkIjoiendvTkRrbUw3RUhQeEo3b01ITW16In0seyJkZXNjcmlwdGlvbiI6ItCh0YDQsNCx0L7RgtCw0LvQsCDQstCw0LvQuNC00LDRhtC40Y8g0L7QsdGP0LfQsNGC0LXQu9GM0L3Ri9GFINC/0L7Qu9C10LkiLCJzdGF0dXMiOiJwYXNzIiwidWlkIjoiek9pb1pCaG5tczRMblY5WkIyQmV3In1dLCJzaG91bGRTdG9wUnVubmVyRXhlY3V0aW9uIjpmYWxzZSwicnVuRHVyYXRpb24iOjAuMDkxNDE2OCwibmFtZSI6IjEwINCR0LjRgtGL0LkgSlNPTiDigJQgNDIyLCDQsCDQvdC1IDQwMCIsInN1aXRlbmFtZSI6IkM6XFxVc2Vyc1xc0LrQsNC40YDQttCw0L3QvtCy0LBcXERlc2t0b3BcXGxwci1jb2xsZWdlMTVcXGJydW5vXFxMUFIyMCBrYWlyemhhbm92XFwxMCBncm91cHMgYnJva2VuIGpzb24gNDIyIiwicGF0aCI6IjEwIGdyb3VwcyBicm9rZW4ganNvbiA0MjIueW1sIiwiaXRlcmF0aW9uSW5kZXgiOjB9XSwic3VtbWFyeSI6eyJ0b3RhbFJlcXVlc3RzIjoxMSwicGFzc2VkUmVxdWVzdHMiOjExLCJmYWlsZWRSZXF1ZXN0cyI6MCwiZXJyb3JSZXF1ZXN0cyI6MCwic2tpcHBlZFJlcXVlc3RzIjowLCJza2lwcGVkQnlCYWlsIjowLCJ0b3RhbEFzc2VydGlvbnMiOjAsInBhc3NlZEFzc2VydGlvbnMiOjAsImZhaWxlZEFzc2VydGlvbnMiOjAsInRvdGFsVGVzdHMiOjAsInBhc3NlZFRlc3RzIjowLCJmYWlsZWRUZXN0cyI6MCwidG90YWxQcmVSZXF1ZXN0VGVzdHMiOjAsInBhc3NlZFByZVJlcXVlc3RUZXN0cyI6MCwiZmFpbGVkUHJlUmVxdWVzdFRlc3RzIjowLCJ0b3RhbFBvc3RSZXNwb25zZVRlc3RzIjoyNiwicGFzc2VkUG9zdFJlc3BvbnNlVGVzdHMiOjI2LCJmYWlsZWRQb3N0UmVzcG9uc2VUZXN0cyI6MH19XSwidmVyc2lvbiI6InVzZWJydW5vIHY0LjQuMCIsImVudmlyb25tZW50IjoiTFBSMjAga2FpcnpoYW5vdiIsInJ1bkNvbXBsZXRpb25UaW1lIjoiMjAyNi0xMi0yMVQwODowMjowNi45NTRaIn0='));
+
+          const res = computed(() => {
+            return mergeTests(rawResults.results);
+          });
+
+          const brunoVersion = computed(() => {
+            return rawResults.version || '-';
+          });
+
+          const environment = computed(() => {
+            return rawResults.environment || '-';
+          });
+
+          const runCompletionTime = computed(() => {
+            if (rawResults.runCompletionTime) {
+              return new Date(rawResults.runCompletionTime).toLocaleString();
+            }
+            return '-';
+          });
+
+          const currentTab = ref('summary');
+
+          const getTabFromQueryParam = () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tab = urlParams.get('tab');
+            return tab && ['summary', 'requests'].includes(tab) ? tab : 'summary';
+          };
+
+          onMounted(() => {
+            currentTab.value = getTabFromQueryParam();
+          });
+
+          const darkMode = ref(false);
+          const theme = computed(() => {
+            return darkMode.value ? naive.darkTheme : null;
+          });
+
+          const totalDuration = computed(() => {
+            const total = res.value.reduce((totalTime, iteration) => {
+              return totalTime + iteration.results.reduce((sum, result) => sum + (result.runDuration || 0), 0);
+            }, 0);
+            return total > 0 ? Math.round(total * 1000) / 1000 + 's' : '-';
+          });
+
+          const totalDataReceived = computed(() => {
+            const bytes = res.value.reduce((total, iteration) => {
+              return total + iteration.results.reduce((sum, result) => {
+                const responseData = result.response?.data;
+                if (typeof responseData === 'string') {
+                  return sum + new Blob([responseData]).size;
+                }
+                return sum + (JSON.stringify(responseData || {}).length || 0);
+              }, 0);
+            }, 0);
+            
+            if (bytes === 0) return '-';
+            if (bytes < 1024) return bytes + 'B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + 'KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + 'MB';
+          });
+
+          const averageResponseTime = computed(() => {
+            let totalTime = 0;
+            let count = 0;
+            
+            res.value.forEach(iteration => {
+              iteration.results.forEach(result => {
+                if (result.response?.responseTime) {
+                  totalTime += result.response.responseTime;
+                  count++;
+                }
+              });
+            });
+            
+            return count > 0 ? Math.round(totalTime / count) + 'ms' : '-';
+          });
+
+          if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            darkMode.value = true;
+          }
+          // To watch for os theme changes
+          window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+            darkMode.value = event.matches;
+          });
+          return {
+            res,
+            theme,
+            darkMode,
+            darkModeRailStyle: () => ({ background: 'var(--n-rail-color)' }),
+            currentTab,
+            brunoVersion,
+            environment,
+            totalDuration,
+            totalDataReceived,
+            averageResponseTime,
+            runCompletionTime
+          };
+        }
+      };
+      const app = Vue.createApp(App);
+
+      app.component('x-summary', {
+        template: '#summary-component',
+        props: ['res'],
+        setup(props) {
+          const summaryColumns = [
+            {
+              title: 'SUMMARY ITEM',
+              key: 'title'
+            },
+            {
+              title: 'TOTAL',
+              key: 'total'
+            },
+            {
+              title: 'PASSED',
+              key: 'passed'
+            },
+            {
+              title: 'FAILED',
+              key: 'failed'
+            },
+            {
+              title: 'SKIPPED',
+              key: 'skipped'
+            },
+            {
+              title: 'ERROR',
+              key: 'error'
+            }
+          ];
+          const summaryData = computed(() => [
+            {
+              title: 'Requests',
+              total: props.res.summary.totalRequests,
+              passed: props.res.summary.passedRequests,
+              failed: props.res.summary.failedRequests,
+              skipped: props.res.summary.skippedRequests,
+              error: props.res.summary.errorRequests
+            },
+            {
+              title: 'Assertions',
+              total: props.res.summary.totalAssertions,
+              passed: props.res.summary.passedAssertions,
+              failed: props.res.summary.failedAssertions,
+              skipped: '-',
+              error: '-'
+            },
+            {
+              title: 'Tests',
+              total: props.res.summary.totalTests,
+              passed: props.res.summary.passedTests,
+              failed: props.res.summary.failedTests,
+              skipped: '-',
+              error: '-'
+            }
+          ]);
+          const summaryTotalRequests = computed(() => {
+            return props.res.summary.totalRequests;
+          });
+          const summaryTotalControls = computed(() => {
+            return props.res.summary.totalTests + props.res.summary.totalAssertions;
+          });
+          const summaryFailedControls = computed(
+            () => props.res.summary.failedTests + props.res.summary.failedAssertions
+          );
+          const summarySkippedRequests = computed(() => props?.res?.summary?.skippedRequests || 0);
+          const summaryErrors = computed(() => props?.res?.results?.filter((r) => r.error || r.status === 'error').length) || 0;
+          const totalRunDuration = computed(() => props.res?.results?.reduce((total, result) => result.runDuration + total, 0));
+          const iterationIndex = Number(props.res.iterationIndex) + 1;
+          return {
+            summaryColumns,
+            summaryData,
+            summaryTotalControls,
+            summaryTotalRequests,
+            summaryFailedControls,
+            summarySkippedRequests,
+            summaryErrors,
+            totalRunDuration,
+            iterationTitle: 'Iteration ' + iterationIndex
+          };
+        }
+      });
+
+      app.component('x-requests', {
+        template: '#requests-component',
+        props: ['res'],
+        setup(props) {
+          const onlyFailed = ref(false);
+          const filteredResults = computed(() => {
+            return getFilteredRequestResults(props?.res?.results, onlyFailed.value);
+          });
+          const iterationIndex = Number(props.res.iterationIndex) + 1;
+          return {
+            onlyFailed,
+            results: filteredResults,
+            railStyle: ({ checked }) => {
+              const style = {};
+              if (checked) {
+                style.background = '#d03050';
+              }
+              return style;
+            },
+            iterationTitle: 'Iteration ' + iterationIndex
+          };
+        }
+      });
+
+      app.component('x-result', {
+        template: '#result-component',
+        props: ['result', 'index'],
+        setup(props) {
+          const headerColumns = [
+            {
+              title: 'Header Name',
+              key: 'name',
+              className: 'min-width-150'
+            },
+            {
+              title: 'Header Value',
+              key: 'value'
+            }
+          ];
+          const assertionsColumns = [
+            {
+              title: 'Expression',
+              key: 'lhsExpr'
+            },
+            {
+              title: 'Operator',
+              key: 'operator'
+            },
+            {
+              title: 'Operand',
+              key: 'rhsOperand'
+            },
+            {
+              title: 'Status',
+              key: 'status',
+              className: 'status'
+            },
+            {
+              title: 'Error',
+              key: 'error'
+            }
+          ];
+          const assertionsRowClassName = (row) => {
+            return row.status === 'fail' ? 'error' : 'success';
+          };
+          const testsRowClassName = (row) => {
+            if (row.status === 'skipped') return 'skipped';
+            return row.status === 'fail' ? 'error' : 'success';
+          };
+          const testsColumns = [
+            {
+              title: 'Description',
+              key: 'description'
+            },
+            {
+              title: 'Status',
+              key: 'status',
+              className: 'status'
+            },
+            {
+              title: 'Error',
+              key: 'error'
+            }
+          ];
+
+          function mapHeaderToTableData(headers) {
+            if (!headers) {
+              return [];
+            }
+            return Object.keys(headers).map((name) => ({
+              name,
+              value: headers[name]
+            }));
+          }
+          const headerDataRequest = computed(() => {
+            return mapHeaderToTableData(props?.result?.request?.headers);
+          });
+          const headerDataResponse = computed(() => {
+            return mapHeaderToTableData(props?.result?.response?.headers);
+          });
+          const totalPassed = computed(() => {
+            return (
+              (props?.result?.testResults?.filter((t) => t.status === 'pass').length || 0) +
+              (props?.result?.assertionResults?.filter((t) => t.status === 'pass').length || 0)
+            );
+          });
+          const total = computed(() => {
+            return (props?.result?.testResults?.length || 0) + (props?.result?.assertionResults?.length || 0);
+          });
+
+          const hasError = computed(() => !!props?.result?.error || props?.result?.status === 'error' || (props?.result?.response?.status === 'skipped' && props?.result?.error));
+          const hasFailure = computed(() => total.value !== totalPassed.value);
+          const testDuration = computed(() => Math.round(props?.result?.runDuration * 1000) + ' ms');
+          const resultTitle = computed(() => props?.result?.path + ' ' + props?.result?.response?.status + ' ' + props?.result?.response?.statusText + ' ' + props?.index);
+          const responseCode = computed(() => {
+            if (props.result.response.status === 'skipped') {
+              return '-';
+            }
+            return '' + props.result.response.status;
+          });
+          const resultSummary = computed(() => {
+            if (props.result.response.status === 'skipped') {
+              return props.result.skipReason === 'bail' ? 'Request skipped due to bail' : 'Request Skipped';
+            }
+            return totalPassed.value + '/' + total.value + ' Passed';
+          });
+          const getAlertType = computed(() => {
+            if (props.result.response.status === 'skipped') {
+              return 'warning';
+            }
+            return hasError.value || hasFailure.value ? 'error' : 'success';
+          });
+          return {
+            headerColumns,
+            headerDataRequest,
+            headerDataResponse,
+            assertionsColumns,
+            assertionsRowClassName,
+            testsRowClassName,
+            totalPassed,
+            total,
+            hasFailure,
+            hasError,
+            testsColumns,
+            result: props.result,
+            testDuration,
+            responseCode,
+            resultTitle,
+            resultSummary,
+            getAlertType,
+            iterationIndex: props?.result?.iterationIndex
+          };
+        }
+      });
+
+      app.use(naive);
+      app.mount('#app');
+    </script>
+  </body>
+</html>

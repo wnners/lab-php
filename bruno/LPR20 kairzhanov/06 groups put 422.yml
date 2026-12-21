@@ -1,0 +1,42 @@
+info:
+  name: "06 PUT — одно поле — 422"
+  type: http
+  seq: 7
+
+http:
+  method: PUT
+  url: "{{base_url}}/groups/{{item_id}}"
+  body:
+    type: json
+    data: |-
+        {
+          "students_count": 11
+        }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+          test("Код 422", function () {
+            expect(res.getStatus()).to.equal(422);
+          });
+
+          const body = res.getBody();
+
+          test("PUT требует все обязательные поля", function () {
+            expect(body.code).to.equal(422);
+            expect(body.payload).to.equal(null);
+            expect(body.invalid).to.have.property("specialty_id");
+            expect(body.invalid).to.have.property("code");
+            expect(body.invalid).to.have.property("course");
+            expect(body.invalid).to.have.property("start_year");
+            expect(body.invalid).to.not.have.property("students_count");
+            expect(body.sign).to.equal("kairzhanov/" + bru.getEnvVar("lab_code"));
+          });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

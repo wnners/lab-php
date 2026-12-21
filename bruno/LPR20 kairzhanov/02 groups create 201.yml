@@ -1,0 +1,56 @@
+info:
+  name: "02 Создать группу — 201"
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{base_url}}/groups"
+  body:
+    type: json
+    data: |-
+        {
+          "specialty_id": 1,
+          "code": "П-24-69Я",
+          "description": "Тестовая группа из Bruno",
+          "course": 3,
+          "students_count": 12,
+          "start_year": 2024,
+          "is_budget": true
+        }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+          test("Код 201", function () {
+            expect(res.getStatus()).to.equal(201);
+          });
+
+          const body = res.getBody();
+
+          test("Ответ в формате C с полями группы", function () {
+            expect(body.code).to.equal(201);
+            expect(body.payload.id).to.be.a("number");
+            expect(body.payload.code).to.equal("П-24-69Я");
+            expect(body.payload.course).to.equal(3);
+            expect(body.payload.students_count).to.equal(12);
+            expect(body.payload.start_year).to.equal(2024);
+            expect(body.payload.is_budget).to.equal("yes");
+            expect(body.payload.specialty.name).to.equal("Разработчик программного обеспечения");
+            expect(body.sign).to.equal("kairzhanov/" + bru.getEnvVar("lab_code"));
+          });
+
+          test("Есть заголовок Location с адресом новой группы", function () {
+            const location = res.getHeader("Location");
+            expect(location).to.include("/api/groups/" + body.payload.id);
+          });
+
+          bru.setEnvVar("item_id", body.payload.id);
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

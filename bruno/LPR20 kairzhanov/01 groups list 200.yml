@@ -1,0 +1,60 @@
+info:
+  name: "01 Список групп — 200"
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{base_url}}/groups?per_page=2&sort=-code"
+  params:
+    - name: "per_page"
+      value: "2"
+      type: query
+    - name: "sort"
+      value: "-code"
+      type: query
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+          test("Код 200", function () {
+            expect(res.getStatus()).to.equal(200);
+          });
+
+          const body = res.getBody();
+
+          test("Формат C: code, payload, timestamp, sign", function () {
+            expect(body.code).to.equal(200);
+            expect(body.payload).to.be.an("array");
+            expect(body.timestamp).to.be.a("string");
+            expect(body.sign).to.equal("kairzhanov/" + bru.getEnvVar("lab_code"));
+          });
+
+          test("Пагинация: per_page=2", function () {
+            expect(body.page.number).to.equal(1);
+            expect(body.page.size).to.equal(2);
+            expect(body.page.total_items).to.be.above(2);
+            expect(body.page.total_pages).to.equal(Math.ceil(body.page.total_items / 2));
+          });
+
+          test("Сортировка sort=-code по убыванию", function () {
+            expect(body.payload.length).to.equal(2);
+            expect(body.payload[0].code >= body.payload[1].code).to.equal(true);
+          });
+
+          test("Поля группы и is_budget yes/no", function () {
+            const group = body.payload[0];
+            ["id", "code", "description", "course", "students_count", "start_year", "is_budget", "specialty", "created_at"].forEach(function (key) {
+              expect(group).to.have.property(key);
+            });
+            expect(["yes", "no"]).to.include(group.is_budget);
+            expect(group.specialty).to.have.all.keys("id", "code", "name");
+          });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

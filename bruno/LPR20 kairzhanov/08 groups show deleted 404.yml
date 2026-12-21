@@ -1,0 +1,34 @@
+info:
+  name: "08 GET удалённой группы — 404"
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{base_url}}/groups/{{item_id}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+          test("Код 404", function () {
+            expect(res.getStatus()).to.equal(404);
+          });
+
+          const body = res.getBody();
+
+          test("Ошибка 404 в формате C", function () {
+            expect(body.code).to.equal(404);
+            expect(body.payload).to.equal(null);
+            expect(body.error).to.equal("Ресурс не найден");
+            expect(body).to.not.have.property("invalid");
+            expect(body.timestamp).to.be.a("string");
+            expect(body.sign).to.equal("kairzhanov/" + bru.getEnvVar("lab_code"));
+          });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

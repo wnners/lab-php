@@ -1,0 +1,31 @@
+info:
+  name: "00 Ping"
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{base_url}}/ping"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+          test("Код 200", function () {
+            expect(res.getStatus()).to.equal(200);
+          });
+
+          const body = res.getBody();
+
+          test("Ответ pong, студент kairzhanov", function () {
+            expect(body.message).to.equal("pong");
+            expect(body.student).to.equal("kairzhanov");
+            expect(body.time).to.be.a("string");
+          });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
