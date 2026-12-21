@@ -68,6 +68,29 @@
         <label class="form-check-label" for="is_budget">Бюджетное обучение</label>
     </div>
 
+    @php($selected = old('disciplines', $group->exists ? $group->disciplines->pluck('id')->all() : []))
+    <div class="mb-3">
+        <div class="form-label">Дисциплины</div>
+        <div class="row">
+            @foreach ($disciplines as $discipline)
+                <div class="col-md-4">
+                    <div class="form-check">
+                        <input type="checkbox" name="disciplines[]" value="{{ $discipline->id }}"
+                               id="discipline-{{ $discipline->id }}" class="form-check-input"
+                               @checked(in_array($discipline->id, $selected))>
+                        <label class="form-check-label" for="discipline-{{ $discipline->id }}">{{ $discipline->name }}</label>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+        @error('disciplines')
+            <div class="text-danger small">{{ $message }}</div>
+        @enderror
+        @error('disciplines.*')
+            <div class="text-danger small">{{ $message }}</div>
+        @enderror
+    </div>
+
     <button class="btn btn-primary">Сохранить</button>
     <a href="{{ route('groups.index') }}" class="btn btn-outline-secondary">Назад</a>
 </form>

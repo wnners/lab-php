@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Discipline;
 use App\Models\Specialty;
 use App\Models\StudyGroup;
 use Illuminate\Database\Seeder;
@@ -43,10 +44,17 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
+        $fixedGroups = collect();
+
         foreach ($fixed as $group) {
-            StudyGroup::factory()->create([...$group, 'specialty_id' => $developer->id]);
+            $fixedGroups->push(StudyGroup::factory()->create([...$group, 'specialty_id' => $developer->id]));
         }
 
-        StudyGroup::factory()->count(24)->recycle($specialties)->create();
+        $groups = StudyGroup::factory()->count(24)->recycle($specialties)->create()->concat($fixedGroups);
+        $disciplines = Discipline::factory()->count(12)->create();
+
+        foreach ($groups as $group) {
+            $group->disciplines()->sync($disciplines->random(rand(2, 5))->pluck('id')->all());
+        }
     }
 }

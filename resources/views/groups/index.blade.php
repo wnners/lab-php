@@ -10,7 +10,25 @@
         <input name="q" value="{{ request('q') }}" class="form-control" placeholder="Код группы...">
     </div>
     <div class="col-auto">
+        <select name="specialty_id" class="form-select">
+            <option value="">Все специальности</option>
+            @foreach ($specialties as $specialty)
+                <option value="{{ $specialty->id }}" @selected(request('specialty_id') == $specialty->id)>{{ $specialty->name }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-auto">
+        <select name="is_budget" class="form-select">
+            <option value="">Любая форма</option>
+            <option value="1" @selected(request('is_budget') === '1')>Бюджет</option>
+            <option value="0" @selected(request('is_budget') === '0')>Платно</option>
+        </select>
+    </div>
+    <div class="col-auto">
         <button class="btn btn-secondary">Найти</button>
+    </div>
+    <div class="col-auto">
+        <a href="{{ route('groups.index') }}" class="btn btn-outline-secondary">Сброс</a>
     </div>
 </form>
 <table class="table table-striped align-middle">
@@ -23,6 +41,7 @@
         <th>Студентов</th>
         <th>Год начала</th>
         <th>Бюджет</th>
+        <th>Дисциплины</th>
         <th></th>
     </tr>
     </thead>
@@ -42,6 +61,11 @@
                     <span class="badge bg-secondary">Платно</span>
                 @endif
             </td>
+            <td>
+                <span class="badge bg-info text-dark" title="{{ $group->disciplines->pluck('name')->join(', ') }}">
+                    {{ $group->disciplines->count() }}
+                </span>
+            </td>
             <td class="text-end">
                 <a href="{{ route('groups.edit', $group) }}" class="btn btn-sm btn-outline-primary">Изменить</a>
                 <form method="POST" action="{{ route('groups.destroy', $group) }}" class="d-inline"
@@ -54,7 +78,7 @@
         </tr>
     @empty
         <tr>
-            <td colspan="8" class="text-muted">Ничего не найдено.</td>
+            <td colspan="9" class="text-muted">Ничего не найдено.</td>
         </tr>
     @endforelse
     </tbody>

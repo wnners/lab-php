@@ -11,7 +11,8 @@
     <div class="container">
         <a class="navbar-brand" href="{{ route('groups.index') }}">{{ config('app.name') }}</a>
         <div class="navbar-nav">
-            <a class="nav-link active" href="{{ route('groups.index') }}">Учебные группы</a>
+            <a class="nav-link {{ request()->routeIs('groups.*') ? 'active' : '' }}" href="{{ route('groups.index') }}">Учебные группы</a>
+            <a class="nav-link {{ request()->routeIs('specialties.*') ? 'active' : '' }}" href="{{ route('specialties.index') }}">Специальности</a>
         </div>
     </div>
 </nav>

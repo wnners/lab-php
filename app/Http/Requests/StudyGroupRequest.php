@@ -29,8 +29,10 @@ class StudyGroupRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:2000'],
             'course' => ['required', 'integer', 'between:1,4'],
             'students_count' => ['required', 'integer', 'between:5,40'],
-            'start_year' => ['required', 'integer', 'between:2000,' . date('Y')],
+            'start_year' => ['required', 'integer', 'between:2000,'.date('Y')],
             'is_budget' => ['boolean'],
+            'disciplines' => ['nullable', 'array'],
+            'disciplines.*' => ['integer', 'exists:disciplines,id'],
         ];
     }
 
@@ -41,6 +43,7 @@ class StudyGroupRequest extends FormRequest
             'string' => 'Поле «:attribute» должно быть строкой.',
             'integer' => 'Поле «:attribute» должно быть целым числом.',
             'boolean' => 'Поле «:attribute» должно быть логическим значением.',
+            'array' => 'Поле «:attribute» должно быть списком.',
             'code.min' => 'Код группы — не менее :min символов.',
             'code.max' => 'Код группы — не более :max символов.',
             'code.unique' => 'Группа с таким кодом уже существует.',
@@ -48,6 +51,8 @@ class StudyGroupRequest extends FormRequest
             'description.max' => 'Описание — не более :max символов.',
             'between' => 'Поле «:attribute» — от :min до :max.',
             'exists' => 'Выбранное значение поля «:attribute» не найдено.',
+            'disciplines.*.integer' => 'Некорректная дисциплина.',
+            'disciplines.*.exists' => 'Выбрана несуществующая дисциплина.',
         ];
     }
 
@@ -61,6 +66,8 @@ class StudyGroupRequest extends FormRequest
             'students_count' => 'Количество студентов',
             'start_year' => 'Год начала обучения',
             'is_budget' => 'Бюджет',
+            'disciplines' => 'Дисциплины',
+            'disciplines.*' => 'Дисциплина',
         ];
     }
 
